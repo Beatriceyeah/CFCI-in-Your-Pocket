@@ -4,6 +4,7 @@ import type { ChangedField, DimensionKey, Product, UpdateChanges } from "../type
 import { freshnessLabel } from "../lib/analytics";
 import { describeMember } from "../lib/team";
 import { PersonAvatar } from "./TeamPhoto";
+import { needLabel } from "../data/profile";
 
 const MARKET_LABEL: Record<string, string> = {
   TAM: "Market size (TAM)",
@@ -116,7 +117,7 @@ export function ProductOverview({
       {at("problem")}
 
       <section className="flex flex-col gap-3 border-t border-line pt-5" aria-label="Built by">
-        <h3 className="text-[0.85rem] font-bold uppercase tracking-wider text-royal">Built by</h3>
+        <h3 className="text-[0.85rem] font-bold uppercase tracking-wider text-royal">The team</h3>
         <ul className="flex flex-col divide-y divide-line" aria-label="Team">
           {product.team.map((m, i) => {
             // One line says who they are: role or degree and year first, then the program (and school). Most sample
@@ -136,6 +137,23 @@ export function ProductOverview({
                       {program ? [program, school].filter(Boolean).join(", ") : "Program not listed yet"}
                     </span>
                   </p>
+                  {m.background && <p className="mt-1 text-[0.9rem] leading-snug text-ink">{m.background}</p>}
+                  {m.why && (
+                    <p className="mt-1 text-[0.9rem] leading-snug text-ink">
+                      <span className="font-semibold text-navy">Why them: </span>
+                      {m.why}
+                    </p>
+                  )}
+                  {m.linkedin && (
+                    <a
+                      href={m.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-[0.88rem] font-semibold text-royal underline underline-offset-2"
+                    >
+                      LinkedIn
+                    </a>
+                  )}
                 </div>
               </li>
             );
@@ -177,8 +195,35 @@ export function ProductOverview({
         <Points items={product.traction} changed={newPoints("traction")} />
       </Block>
       {at("readiness")}
-      <Block title="Next" divided updated={newPoints("next").length > 0}>
+      <Block title="What this team needs" divided updated={newPoints("next").length > 0}>
+        {(product.needs?.length ?? 0) > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="What the team needs">
+            {product.needs!.map((n) => (
+              <li key={n} className="rounded-full bg-royal/10 px-3 py-1 text-sm font-semibold text-navy">
+                {needLabel(n)}
+              </li>
+            ))}
+          </ul>
+        )}
+        {product.fundraising && (
+          <p className="text-[0.95rem] leading-snug">
+            <span className="font-semibold text-navy">{product.fundraising.round}: </span>
+            {product.fundraising.want === "capital"
+              ? "raising money"
+              : product.fundraising.want === "mentorship"
+                ? "looking for mentors, not money"
+                : "open to money and mentors"}
+            {product.fundraising.amount ? `. Raising ${product.fundraising.amount}` : ""}
+            {product.fundraising.use ? ` for ${product.fundraising.use.charAt(0).toLowerCase()}${product.fundraising.use.slice(1)}` : ""}.
+          </p>
+        )}
+        <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted">What they do next</p>
         <Points items={product.next} changed={newPoints("next")} />
+        {product.website && (
+          <a href={product.website} target="_blank" rel="noreferrer" className="text-[0.9rem] font-semibold text-royal underline underline-offset-2">
+            Team website
+          </a>
+        )}
       </Block>
     </div>
   );

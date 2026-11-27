@@ -21,9 +21,27 @@ const swipe = (id: string, direction: "left" | "right", at: string, version = 1)
   at,
 });
 const ids = (list: Product[]) => list.map((p) => p.id);
-const none = { swipes: {}, evaluations: [] as Evaluation[], seen: {}, interests: [] };
+const none = { swipes: {}, evaluations: [] as Evaluation[], seen: {} };
 
 describe("buildFeed", () => {
+  it("ranks by match first: your industry beats an equally recent venture outside it", () => {
+    const products = [make("other", { industries: ["media"] }), make("mine", { industries: ["energy"] })];
+    const profile = { tech: [], industries: ["energy" as const], expertise: [], roles: [] };
+    expect(ids(buildFeed({ products, ...none, profile }))).toEqual(["mine", "other"]);
+  });
+
+  it("keeps technology and industry apart: a software team in your industry beats a hardware team in it", () => {
+    const products = [make("hw", { tech: ["hardware"], industries: ["healthcare"] }), make("sw", { tech: ["software"], industries: ["healthcare"] })];
+    const profile = { tech: ["software" as const], industries: ["healthcare" as const], expertise: [], roles: [] };
+    expect(ids(buildFeed({ products, ...none, profile }))).toEqual(["sw", "hw"]);
+  });
+
+  it("ranks a venture whose needs you can meet above one whose needs you cannot", () => {
+    const products = [make("a", { needs: ["capital"] }), make("b", { needs: ["customers"] })];
+    const profile = { tech: [], industries: [], expertise: ["go_to_market" as const], roles: [] };
+    expect(ids(buildFeed({ products, ...none, profile }))).toEqual(["b", "a"]);
+  });
+
   it("puts featured first, then updated, then new, then ventures you passed on", () => {
     const products = [
       make("passed"),

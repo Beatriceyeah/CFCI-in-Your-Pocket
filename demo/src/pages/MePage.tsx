@@ -1,6 +1,6 @@
 import { DemoUpdate } from "../components/DemoUpdate";
-import { Chip, Pill } from "../components/Pill";
-import { DIRECTIONS } from "../data/dimensions";
+import { ProfileCompact } from "../components/ProfileFields";
+import { Pill } from "../components/Pill";
 import { useStore } from "../store/StoreContext";
 import { ConnectionsSection } from "./team/ConnectionsSection";
 import type { Provider } from "../types";
@@ -47,28 +47,12 @@ export function MePage() {
       {session.persona === "team" && <ConnectionsSection />}
 
       {session.persona === "external" && (
-        <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5 ring-1 ring-line">
-          <h2 className="font-display text-lg font-semibold text-navy">Customize your feed</h2>
-          <div className="flex flex-wrap gap-2">
-            {DIRECTIONS.map((d) => {
-              const on = state.directions.includes(d.key);
-              return (
-                <Chip
-                  key={d.key}
-                  active={on}
-                  onClick={() =>
-                    dispatch({
-                      type: "set_directions",
-                      directions: on ? state.directions.filter((x) => x !== d.key) : [...state.directions, d.key],
-                    })
-                  }
-                >
-                  {d.label}
-                </Chip>
-              );
-            })}
+        <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-navy">Your profile</h2>
+            <p className="text-sm text-muted">This decides which teams show up first. You can change it any time.</p>
           </div>
-          <p className="text-sm text-muted">Ventures in these areas are shown first in Browse. Nothing is hidden, and you can change this any time.</p>
+          <ProfileCompact draft={state.profile} onChange={(patch) => dispatch({ type: "set_profile", patch: { ...patch, done: true } })} />
         </section>
       )}
 

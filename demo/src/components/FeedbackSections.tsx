@@ -155,22 +155,26 @@ export function FeedbackFinish({
   /** When given, it takes the place of the Done button (Done then lives in the sheet's bottom bar). */
   action?: ReactNode;
 }) {
+  const { state } = useStore();
+  // "Would invest" is for people who joined as investors (or have not said who they are yet).
+  const investor = state.profile.roles.includes("investor") || state.profile.roles.length === 0;
+  const choices = REACTIONS.filter((r) => !r.investorOnly || investor);
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-5">
       <section className="flex flex-col gap-2">
         <div>
-          <h3 className="font-display font-semibold text-navy">What would you do first?</h3>
-          <p className="text-sm text-muted">If this were your venture. This helps the team.</p>
+          <h3 className="font-display font-semibold text-navy">How could you help this team?</h3>
+          <p className="text-sm text-muted">Tap what you would be up for. The team will see it.</p>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {REACTIONS.map((r) => (
+        <div className={`grid gap-2 ${choices.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {choices.map((r) => (
             <button
               key={r.key}
               type="button"
               aria-pressed={form.reactions[r.key]}
               title={r.hint}
               onClick={() => form.toggleReaction(r.key)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-medium ring-1 ring-inset ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-center text-sm font-medium leading-tight [text-wrap:balance] ring-1 ring-inset ${
                 form.reactions[r.key] ? "bg-interest/25 text-interest-deep ring-interest" : "bg-surface text-ink ring-line"
               }`}
             >
@@ -190,7 +194,7 @@ export function FeedbackFinish({
       </section>
 
       <label className="flex flex-col gap-1.5" htmlFor="overall-comment">
-        <span className="font-display font-semibold text-navy">Anything else that would help the team?</span>
+        <span className="font-display font-semibold text-navy">Anything else for the team?</span>
         <textarea
           id="overall-comment"
           value={form.comment}

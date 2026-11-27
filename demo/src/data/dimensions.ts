@@ -79,10 +79,11 @@ export const notePromptFor = (d: Dimension, rating: number): string =>
 
 export const RATING_WORDS = ["Weak", "Fair", "Okay", "Good", "Strong"];
 
-export const REACTIONS: { key: ReactionKey; label: string; hint: string }[] = [
-  { key: "use", label: "Would use", hint: "I or my organization would try this" },
-  { key: "invest", label: "Would invest", hint: "I would consider funding this" },
-  { key: "intro", label: "Would intro", hint: "I can introduce the team to someone" },
+// The stored keys stay use / intro / invest so saved reviews and reports keep working; only the words changed.
+export const REACTIONS: { key: ReactionKey; label: string; hint: string; investorOnly?: boolean }[] = [
+  { key: "use", label: "Would talk to the student", hint: "I would happily have a conversation" },
+  { key: "intro", label: "Would provide network", hint: "I can introduce the team to someone" },
+  { key: "invest", label: "Would invest", hint: "I would consider funding this", investorOnly: true },
 ];
 
 export const SKIP_REASONS: { key: SkipReason; label: string }[] = [

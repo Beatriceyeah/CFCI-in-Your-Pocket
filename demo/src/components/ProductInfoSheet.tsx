@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { DIMENSIONS } from "../data/dimensions";
-import { isFeatured } from "../lib/order";
 import { useStore } from "../store/StoreContext";
 import type { DimensionKey, Product } from "../types";
 import { Celebration } from "./Celebration";
-import { CoverArt } from "./CoverArt";
 import { FeedbackFinish, LensComment } from "./FeedbackSections";
-import { Icon } from "./Icon";
 import { UpdateSummaryCard } from "./UpdateSummaryCard";
 import { ProductOverview } from "./ProductOverview";
 import { Sheet } from "./Sheet";
@@ -110,7 +107,6 @@ export function ProductInfoSheet({
 }: Props) {
   const { state } = useStore();
   const doneRef = useRef<() => void>(() => {});
-  const [playing, setPlaying] = useState(false);
   const uploaded = state.session?.persona === "admin" ? product.uploadedBy : undefined;
   const asks = feedback && state.session?.persona === "external";
   return (
@@ -119,25 +115,6 @@ export function ProductInfoSheet({
       onClose={onClose}
       footer={typeof footer === "function" ? footer(() => doneRef.current()) : footer}
     >
-      <div className="relative">
-        <CoverArt product={product} featured={isFeatured(product)} className="h-40 w-full" />
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          className="absolute inset-0 grid place-items-center"
-          aria-label={playing ? "Stop demo video" : "Play demo video"}
-        >
-          <span className="grid size-14 place-items-center rounded-full bg-white/90 text-navy shadow-lg">
-            <Icon name="play" className="size-6" />
-          </span>
-        </button>
-        {playing && (
-          <p className="absolute inset-x-0 bottom-0 bg-navy/85 px-4 py-2 text-center text-sm text-white">
-            Demo video plays here. The sample listings do not have video files yet.
-          </p>
-        )}
-      </div>
-
       <div className="flex flex-col gap-5 p-5">
         {asks ? (
           <FeedbackOverview

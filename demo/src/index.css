@@ -210,6 +210,29 @@ dd {
   }
 }
 
+@container (max-height: 480px) {
+  /* The team's ask stays on the card: one tighter line, with the title and gaps giving back the room. */
+  .pc-needs {
+    -webkit-line-clamp: 1;
+    font-size: 0.8rem;
+  }
+  .pc-body {
+    gap: 0.5rem;
+  }
+  .pc-pitches {
+    gap: 0.5rem;
+  }
+  .pc-title {
+    font-size: 1.5rem;
+  }
+}
+
+@container (max-height: 400px) {
+  .pc-needs {
+    display: none;
+  }
+}
+
 @container (max-height: 370px) {
   .pc-meta {
     min-height: 0;

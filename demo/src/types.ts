@@ -5,6 +5,31 @@ export type ListingStatus = "draft" | "live" | "archived";
 export type Stage = "Early research" | "Prototype" | "Validating";
 export type DimensionKey = "problem" | "market" | "edge" | "readiness" | "revenue";
 export type ReactionKey = "use" | "invest" | "intro";
+/** What a team asks for, and (matched against expertise) what a mentor can give. */
+export type NeedKey = "mentorship" | "network" | "technical" | "customers" | "capital";
+export type ExpertiseKey = "product" | "engineering" | "go_to_market" | "fundraising" | "regulatory" | "operations" | "connections";
+/** What a product is built from. A different question from the industry it serves. */
+export type TechKey = "software" | "hardware";
+/** The industry a product serves. */
+export type IndustryKey = "healthcare" | "pharma" | "energy" | "aerospace" | "media" | "commerce" | "finance" | "technology";
+export type RoleKey = "alum" | "investor";
+
+/** Who the viewer is, set in onboarding and editable under Me. Name and LinkedIn come from signing in. */
+export interface Profile {
+  done: boolean;
+  roles: RoleKey[];
+  expertise: ExpertiseKey[];
+  tech: TechKey[];
+  industries: IndustryKey[];
+}
+
+export interface Fundraising {
+  round: string;
+  /** What the team is looking for from this round. */
+  want: "capital" | "mentorship" | "both";
+  amount?: string;
+  use?: string;
+}
 export type SkipReason = "not_my_area" | "too_early" | "unclear_need" | "small_market";
 export type FeedbackStatus = "new" | "noted" | "planned" | "not_now";
 
@@ -34,6 +59,10 @@ export interface TeamMember {
   year?: string;
   /** Optional photo of this person, as a data URL. Placeholder avatar when empty. */
   photo?: string;
+  linkedin?: string;
+  /** One line on their background, and one on why they are the right person for this problem. */
+  background?: string;
+  why?: string;
 }
 
 export interface Product {
@@ -52,6 +81,12 @@ export interface Product {
   market: MarketStat[];
   traction: string[];
   next: string[];
+  /** What the team wants help with. */
+  needs?: NeedKey[];
+  tech?: TechKey[];
+  industries?: IndustryKey[];
+  fundraising?: Fundraising;
+  website?: string;
   team: TeamMember[];
   daysSinceUpdate: number;
   /** Bumps each time the team posts an update; version 1 is the original listing. */

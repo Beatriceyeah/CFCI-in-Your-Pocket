@@ -5,6 +5,7 @@ import { AdminIntroductions } from "./pages/admin/AdminIntroductions";
 import { AdminOverview } from "./pages/admin/AdminOverview";
 import { AdminPortfolio } from "./pages/admin/AdminPortfolio";
 import { AdminShare } from "./pages/admin/AdminShare";
+import { OnboardingPage } from "./pages/external/OnboardingPage";
 import { BrowsePage } from "./pages/external/BrowsePage";
 import { updatedForViewer, updatedPassedForViewer, updatedSavedForViewer } from "./lib/updates";
 import { MyReviewsPage } from "./pages/external/MyReviewsPage";
@@ -74,7 +75,7 @@ export function App() {
   let page;
   if (persona === "external") {
     page =
-      active === "reviews" ? <MyReviewsPage /> : active === "me" ? <MePage /> : <BrowsePage onGoReviews={() => go("reviews")} />;
+      active === "reviews" ? <MyReviewsPage /> : active === "me" ? <MePage /> : !state.profile.done ? <OnboardingPage /> : <BrowsePage onGoReviews={() => go("reviews")} />;
   } else if (persona === "team") {
     page =
       active === "feedback" ? (

@@ -22,8 +22,8 @@ const PERSONAS: {
   {
     persona: "external",
     provider: "linkedin",
-    label: "Investor or alum",
-    caption: "Browse, review later, give feedback",
+    label: "Alum or investor",
+    caption: "Meet teams, offer your help",
   },
   {
     persona: "team",

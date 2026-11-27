@@ -17,6 +17,7 @@ import type {
   ListingStatus,
   Persona,
   Product,
+  Profile,
   Provider,
   Session,
   ShareList,
@@ -26,7 +27,9 @@ import type {
 
 export interface State {
   session: Session | null;
+  /** Industries the viewer follows (set in onboarding). */
   directions: Direction[];
+  profile: Profile;
   swipes: Record<string, SwipeRecord>;
   evaluations: Evaluation[];
   /** The product version this viewer last saw, so updates can be flagged. */
@@ -49,6 +52,7 @@ export type Action =
     }
   | { type: "logout" }
   | { type: "set_directions"; directions: Direction[] }
+  | { type: "set_profile"; patch: Partial<Profile> }
   | { type: "swipe"; productId: string; direction: "left" | "right" }
   | { type: "undo_swipe"; productId: string }
   | {
@@ -86,9 +90,12 @@ function previousSwipe(state: State, productId: string): SwipeRecord["prev"] {
   return { swipe, seen: state.seen[productId] };
 }
 
+export const EMPTY_PROFILE: Profile = { done: false, roles: [], expertise: [], tech: [], industries: [] };
+
 export const initialState = (): State => ({
   session: null,
   directions: [],
+  profile: EMPTY_PROFILE,
   // Nothing is preset: no saved, reviewed or passed ventures until the viewer does something.
   swipes: {},
   evaluations: [],
@@ -161,6 +168,8 @@ export function reducer(state: State, action: Action): State {
       return { ...state, session: null };
     case "set_directions":
       return { ...state, directions: action.directions };
+    case "set_profile":
+      return { ...state, profile: { ...state.profile, ...action.patch } };
     case "swipe": {
       const version = state.products.find((p) => p.id === action.productId)?.version ?? 1;
       return {

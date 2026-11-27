@@ -6,6 +6,8 @@ import { ProductInfoSheet } from "../../components/ProductInfoSheet";
 import { SwipeDeck } from "../../components/SwipeDeck";
 import { Toast } from "../../components/Toast";
 import { SKIP_REASONS } from "../../data/dimensions";
+import { INDUSTRIES, needsLine } from "../../data/profile";
+import { matchScore, type MatchProfile } from "../../lib/match";
 import { wasUpdatedRecently } from "../../lib/analytics";
 import { buildFeed } from "../../lib/feed";
 import { updatedPassedForViewer } from "../../lib/updates";
@@ -23,8 +25,16 @@ type ToastState = { id: number; kind: "saved" | "skipped"; product: Product } | 
 
 export function BrowsePage({ onGoReviews }: Props) {
   const { state, dispatch } = useStore();
-  // Interests are set in My info. They only move ventures up the ranking.
-  const interests = state.directions;
+  // The profile (onboarding, My info) only moves ventures up the ranking. Nothing is hidden.
+  const profile: MatchProfile = useMemo(
+    () => ({
+      tech: state.profile.tech,
+      industries: state.profile.industries,
+      expertise: state.profile.expertise,
+      roles: state.profile.roles,
+    }),
+    [state.profile],
+  );
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"swipe" | "list">("swipe");
   const [open, setOpen] = useState<{ product: Product; focus: boolean } | null>(null);
@@ -38,20 +48,20 @@ export function BrowsePage({ onGoReviews }: Props) {
     const q = query.trim().toLowerCase();
     const matches = (p: Product): boolean =>
       !q ||
-      [p.name, p.tagline, p.pitchProblem, p.pitchSolution, ...p.team.map((t) => t.role)]
+      [p.name, p.tagline, p.pitchProblem, p.pitchSolution, ...(p.industries ?? []).map((i) => INDUSTRIES.find((x) => x.key === i)?.label ?? ""), ...(p.tech ?? []), needsLine(p), ...p.team.map((t) => `${t.name} ${t.role}`)]
         .join(" ")
         .toLowerCase()
         .includes(q);
-    // Featured, then updated, then new, then the ones you passed on coming round again. See lib/feed.ts.
+    // Best match first, then the ones you passed on coming round again. See lib/feed.ts and lib/match.ts.
     return buildFeed({
       products: state.products,
       swipes: state.swipes,
       evaluations: state.evaluations,
       seen: state.seen,
-      interests,
+      profile,
       matches,
     });
-  }, [state.products, state.swipes, state.evaluations, state.seen, interests, query]);
+  }, [state.products, state.swipes, state.evaluations, state.seen, profile, query]);
 
   // Ventures you passed on come round again. Say so, otherwise a card you just skipped reappearing looks like a bug.
   const passedIds = useMemo(
@@ -68,7 +78,10 @@ export function BrowsePage({ onGoReviews }: Props) {
     ? null
     : updatedPassedIds.has(topCard.id)
       ? "You passed on this one. The team has updated it since."
-      : "That's all the new ones. Here are ventures you passed on.";
+      : "That's all the new teams. Here are the ones you passed on.";
+
+  // One plain line under the card saying why it is first. Empty when the profile says nothing about it.
+  const matchReason = topCard && !loopNotice ? matchScore(topCard, profile).reason : "";
 
   const featured: ReadonlySet<string> = useMemo(
     () => new Set(queue.filter((p) => isFeatured(p)).map((p) => p.id)),
@@ -218,7 +231,7 @@ export function BrowsePage({ onGoReviews }: Props) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products, problems or teams"
+            placeholder="Search teams or industries"
             className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-[0.95rem]"
           />
         </label>
@@ -297,6 +310,10 @@ export function BrowsePage({ onGoReviews }: Props) {
                 <Icon name="refresh" className="mr-1.5 inline size-4 align-text-bottom text-royal" />
                 {loopNotice}
               </p>
+            ) : matchReason ? (
+              <p key={matchReason} role="status" className="anim-fade -mb-1 px-2 text-center text-[0.82rem] leading-snug text-navy">
+                {matchReason}
+              </p>
             ) : undefined
           }
         />
@@ -308,7 +325,7 @@ export function BrowsePage({ onGoReviews }: Props) {
           <p className="max-w-xs text-muted">
             {query.trim()
               ? "Try a different word."
-              : "Pick up anything you saved in My reviews, or put back a venture you passed on."}
+              : "Your saved teams are in My reviews."}
           </p>
           <div className="flex gap-2">
             {query.trim() && (

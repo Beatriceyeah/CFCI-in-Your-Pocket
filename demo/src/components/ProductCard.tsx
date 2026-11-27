@@ -1,3 +1,4 @@
+import { needsLine } from "../data/profile";
 import { describeMember } from "../lib/team";
 import type { Product } from "../types";
 import { Icon } from "./Icon";
@@ -69,6 +70,12 @@ export function ProductCard({
             <Pitch label="The problem" text={product.pitchProblem} tone="problem" big={count < 3} />
             <Pitch label="The solution" text={product.pitchSolution} tone="solution" big={count < 3} />
           </div>
+          {needsLine(product) && (
+            <p className="pc-needs line-clamp-2 text-[0.88rem] leading-snug text-ink">
+              <span className="font-semibold text-royal">Looking for </span>
+              {needsLine(product)}
+            </p>
+          )}
         </div>
       </div>
 

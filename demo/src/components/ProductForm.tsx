@@ -1,5 +1,7 @@
 import { useState } from "react";
-import type { Product } from "../types";
+import { NEEDS } from "../data/profile";
+import type { Fundraising, NeedKey, Product, TeamMember } from "../types";
+import { Chip } from "./Pill";
 import { TeamUploads } from "./TeamUploads";
 
 interface Props {
@@ -45,6 +47,14 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
   const [cover, setCover] = useState("");
   const [video, setVideo] = useState("");
   const [note, setNote] = useState(initialNote);
+  const [needs, setNeeds] = useState<NeedKey[]>(product.needs ?? []);
+  const [round, setRound] = useState(product.fundraising?.round ?? "");
+  const [want, setWant] = useState<Fundraising["want"]>(product.fundraising?.want ?? "mentorship");
+  const [amount, setAmount] = useState(product.fundraising?.amount ?? "");
+  const [use, setUse] = useState(product.fundraising?.use ?? "");
+  const [website, setWebsite] = useState(product.website ?? "");
+  const [team, setTeam] = useState<TeamMember[]>(product.team);
+  const setMember = (i: number, patch: Partial<TeamMember>) => setTeam((t) => t.map((m, n) => (n === i ? { ...m, ...patch } : m)));
 
   const valid = name.trim() !== "" && tagline.trim() !== "" && (!askChangeNote || note.trim() !== "");
 
@@ -64,6 +74,10 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
             problems: lines(problems),
             solution: lines(solution),
             next: lines(next),
+            needs,
+            fundraising: round.trim() ? { round: round.trim(), want, ...(want !== "mentorship" && amount.trim() ? { amount: amount.trim(), use: use.trim() } : {}) } : undefined,
+            website: website.trim() || undefined,
+            team: team.map((m) => ({ ...m, linkedin: m.linkedin?.trim() || undefined, background: m.background?.trim() || undefined, why: m.why?.trim() || undefined })),
             ...(teamPhoto ? { teamPhoto } : {}),
             ...(deckName ? { deckName } : {}),
           },
@@ -77,7 +91,7 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
       <Field id="pf-tagline" label="One-sentence intro" hint="Shown on the browse card.">
         <input id="pf-tagline" className={INPUT} value={tagline} onChange={(e) => setTagline(e.target.value)} />
       </Field>
-      <Field id="pf-pitch-problem" label="The problem, in one sentence" hint="First thing investors read on your card.">
+      <Field id="pf-pitch-problem" label="The problem, in one sentence" hint="First thing people read on your card.">
         <textarea id="pf-pitch-problem" rows={2} className={INPUT} value={pitchProblem} onChange={(e) => setPitchProblem(e.target.value)} />
       </Field>
       <Field id="pf-pitch-solution" label="The solution, in one sentence" hint="Shown right under the problem.">
@@ -91,22 +105,69 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
             <input id="pf-cover" type="file" accept="image/*" className="sr-only" onChange={(e) => setCover(e.target.files?.[0]?.name ?? "")} />
           </label>
         </Field>
-        <Field id="pf-video" label="Demo video">
+        <Field id="pf-video" label="Screenshot">
           <label htmlFor="pf-video" className="cursor-pointer rounded-xl border border-dashed border-royal px-3 py-2 text-center text-sm text-royal">
             {video || "Choose file"}
-            <input id="pf-video" type="file" accept="video/*" className="sr-only" onChange={(e) => setVideo(e.target.files?.[0]?.name ?? "")} />
+            <input id="pf-video" type="file" accept="image/*" className="sr-only" onChange={(e) => setVideo(e.target.files?.[0]?.name ?? "")} />
           </label>
         </Field>
       </div>
       <Field id="pf-summary" label="Product brief">
         <textarea id="pf-summary" rows={3} className={INPUT} value={summary} onChange={(e) => setSummary(e.target.value)} />
       </Field>
-      <Field id="pf-problems" label="The problem" hint="One point per line. This is what investors read first.">
+      <Field id="pf-problems" label="The problem" hint="One point per line. This is what people read first.">
         <textarea id="pf-problems" rows={3} className={INPUT} value={problems} onChange={(e) => setProblems(e.target.value)} />
       </Field>
       <Field id="pf-solution" label="The solution" hint="One point per line.">
         <textarea id="pf-solution" rows={3} className={INPUT} value={solution} onChange={(e) => setSolution(e.target.value)} />
       </Field>
+      <section className="flex flex-col gap-3 rounded-2xl bg-canvas p-4 ring-1 ring-line" aria-label="The team">
+        <h3 className="font-display font-semibold text-navy">The team</h3>
+        <p className="text-xs text-muted">Mentors look here first. Add your LinkedIn and say why you are the right person for this.</p>
+        {team.map((m, i) =>
+          /Faculty|Professor/.test(m.role) ? null : (
+            <div key={m.name} className="flex flex-col gap-2 border-t border-line pt-3 first:border-t-0 first:pt-0">
+              <p className="text-sm font-semibold text-navy">{m.name}</p>
+              <input aria-label={`${m.name} LinkedIn link`} className={INPUT} type="url" placeholder="LinkedIn link" value={m.linkedin ?? ""} onChange={(e) => setMember(i, { linkedin: e.target.value })} />
+              <input aria-label={`${m.name} background`} className={INPUT} placeholder="Your background, in one line" value={m.background ?? ""} onChange={(e) => setMember(i, { background: e.target.value })} />
+              <input aria-label={`${m.name} why you`} className={INPUT} placeholder="Why you are the right person for this" value={m.why ?? ""} onChange={(e) => setMember(i, { why: e.target.value })} />
+            </div>
+          ),
+        )}
+      </section>
+      <section className="flex flex-col gap-3 rounded-2xl bg-canvas p-4 ring-1 ring-line" aria-label="What you need">
+        <h3 className="font-display font-semibold text-navy">What do you need help with?</h3>
+        <div className="flex flex-wrap gap-2">
+          {NEEDS.map((n) => (
+            <Chip key={n.key} active={needs.includes(n.key)} onClick={() => setNeeds((l) => (l.includes(n.key) ? l.filter((x) => x !== n.key) : [...l, n.key]))}>
+              {n.label}
+            </Chip>
+          ))}
+        </div>
+        <Field id="pf-round" label="Are you raising money?" hint="Skip this if not. Otherwise, which round?">
+          <input id="pf-round" className={INPUT} placeholder="For example: Pre-seed" value={round} onChange={(e) => setRound(e.target.value)} />
+        </Field>
+        {round.trim() !== "" && (
+          <>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="What you want from this round">
+              {(["mentorship", "capital", "both"] as const).map((w) => (
+                <Chip key={w} active={want === w} onClick={() => setWant(w)}>
+                  {w === "mentorship" ? "Mentorship" : w === "capital" ? "Capital" : "Both"}
+                </Chip>
+              ))}
+            </div>
+            {want !== "mentorship" && (
+              <>
+                <input aria-label="How much you are raising" className={INPUT} placeholder="How much are you raising?" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                <input aria-label="What the money is for" className={INPUT} placeholder="What will it be used for?" value={use} onChange={(e) => setUse(e.target.value)} />
+              </>
+            )}
+          </>
+        )}
+        <Field id="pf-website" label="Website or portfolio">
+          <input id="pf-website" type="url" className={INPUT} placeholder="https://" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </Field>
+      </section>
       <Field id="pf-next" label="What you work on next" hint="One milestone per line.">
         <textarea id="pf-next" rows={3} className={INPUT} value={next} onChange={(e) => setNext(e.target.value)} />
       </Field>

@@ -11,14 +11,14 @@ interface RoleOption {
 // One login page per link. People never choose a role; the link they were given decides it.
 const ROLES: Record<Persona, RoleOption> = {
   external: {
-    line: "Browse Duke ventures, share your view to help the teams, ask for introductions.",
+    line: "Meet Duke student teams and offer to help. We will set up the intro.",
     signIns: [
       { label: "Continue with LinkedIn", provider: "linkedin" },
       { label: "Continue with Google", provider: "google" },
     ],
   },
   team: {
-    line: "Update your product and read what people think.",
+    line: "Share what you are building and what help you need.",
     signIns: [{ label: "Continue with Duke NetID", provider: "duke_netid" }],
   },
   admin: {
@@ -48,7 +48,7 @@ export function LoginPage({ persona }: { persona: Persona }) {
             </div>
           </div>
           <p className="text-xl font-medium leading-snug text-muted">
-            See what Duke is building.
+            Find a Duke team you can help.
           </p>
         </div>
         <CardPreview />
