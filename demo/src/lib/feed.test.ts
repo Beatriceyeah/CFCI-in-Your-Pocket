@@ -38,7 +38,7 @@ describe("buildFeed", () => {
 
   it("ranks a venture whose needs you can meet above one whose needs you cannot", () => {
     const products = [make("a", { needs: ["capital"] }), make("b", { needs: ["customers"] })];
-    const profile = { tech: [], industries: [], expertise: ["go_to_market" as const], roles: [] };
+    const profile = { tech: [], industries: [], expertise: ["customers" as const], roles: [] };
     expect(ids(buildFeed({ products, ...none, profile }))).toEqual(["b", "a"]);
   });
 
@@ -69,7 +69,7 @@ describe("buildFeed", () => {
 
   it("leaves out ventures that were saved or reviewed", () => {
     const products = [make("saved"), make("reviewed"), make("open")];
-    const take = { id: "e", productId: "reviewed", viewerLabel: "V", ratings: {}, notes: {}, reactions: { use: false, invest: false, intro: false }, introNote: "", comment: "", at: "x" } as Evaluation;
+    const take = { id: "e", productId: "reviewed", viewerLabel: "V", ratings: {}, notes: {}, reactions: { mentorship: false, network: false, technical: false, customers: false, capital: false }, introNote: "", comment: "", at: "x" } as Evaluation;
     const feed = buildFeed({ products, ...none, swipes: { saved: swipe("saved", "right", "2026-01-01") }, evaluations: [take] });
     expect(ids(feed)).toEqual(["open"]);
   });

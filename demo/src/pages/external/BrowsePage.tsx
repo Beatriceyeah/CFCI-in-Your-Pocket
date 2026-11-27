@@ -1,18 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
-import { CoverArt } from "../../components/CoverArt";
 import { IntroButton, IntroSheet } from "../../components/ConnectBox";
 import { Icon } from "../../components/Icon";
+import { INDUSTRIES, needsLine } from "../../data/profile";
+import { MatchBreakdown } from "../../components/MatchBreakdown";
 import { ProductInfoSheet } from "../../components/ProductInfoSheet";
 import { SwipeDeck } from "../../components/SwipeDeck";
 import { Toast } from "../../components/Toast";
 import { SKIP_REASONS } from "../../data/dimensions";
-import { INDUSTRIES, needsLine } from "../../data/profile";
 import { matchScore, type MatchProfile } from "../../lib/match";
-import { wasUpdatedRecently } from "../../lib/analytics";
+import { isListed, wasUpdatedRecently } from "../../lib/analytics";
 import { buildFeed } from "../../lib/feed";
 import { updatedPassedForViewer } from "../../lib/updates";
 import { isFeatured } from "../../lib/order";
-import { teamSummary } from "../../lib/team";
 import { useStore } from "../../store/StoreContext";
 import type { Product } from "../../types";
 
@@ -36,32 +35,43 @@ export function BrowsePage({ onGoReviews }: Props) {
     [state.profile],
   );
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<"swipe" | "list">("swipe");
   const [open, setOpen] = useState<{ product: Product; focus: boolean } | null>(null);
   const [intro, setIntro] = useState<Product | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
   const [skipTagged, setSkipTagged] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
   const [reasonsOpen, setReasonsOpen] = useState(false);
   const [returning, setReturning] = useState<{ productId: string; direction: "left" | "right" } | null>(null);
 
-  const queue = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matches = (p: Product): boolean =>
-      !q ||
+  // The card stack. Searching never touches it: results open in their own list.
+  const queue = useMemo(
+    () =>
+      buildFeed({
+        products: state.products,
+        swipes: state.swipes,
+        evaluations: state.evaluations,
+        seen: state.seen,
+        profile,
+      }),
+    [state.products, state.swipes, state.evaluations, state.seen, profile],
+  );
+
+  // The search results: every listed team that fits the words, best match first, whatever you did with it before.
+  const q = query.trim().toLowerCase();
+  const results = useMemo(() => {
+    if (!q) return [];
+    const text = (p: Product) =>
       [p.name, p.tagline, p.pitchProblem, p.pitchSolution, ...(p.industries ?? []).map((i) => INDUSTRIES.find((x) => x.key === i)?.label ?? ""), ...(p.tech ?? []), needsLine(p), ...p.team.map((t) => `${t.name} ${t.role}`)]
         .join(" ")
-        .toLowerCase()
-        .includes(q);
-    // Best match first, then the ones you passed on coming round again. See lib/feed.ts and lib/match.ts.
-    return buildFeed({
-      products: state.products,
-      swipes: state.swipes,
-      evaluations: state.evaluations,
-      seen: state.seen,
-      profile,
-      matches,
-    });
-  }, [state.products, state.swipes, state.evaluations, state.seen, profile, query]);
+        .toLowerCase();
+    return state.products
+      .filter((p) => isListed(p) && text(p).includes(q))
+      .map((p) => ({ p, score: matchScore(p, profile).score }))
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.p);
+  }, [q, state.products, profile]);
+  const statusOf = (id: string): string =>
+    state.evaluations.some((e) => e.productId === id) ? "Helping" : state.swipes[id]?.direction === "right" ? "Saved" : state.swipes[id]?.direction === "left" ? "Passed" : "";
 
   // Ventures you passed on come round again. Say so, otherwise a card you just skipped reappearing looks like a bug.
   const passedIds = useMemo(
@@ -81,7 +91,12 @@ export function BrowsePage({ onGoReviews }: Props) {
       : "That's all the new teams. Here are the ones you passed on.";
 
   // One plain line under the card saying why it is first. Empty when the profile says nothing about it.
-  const matchReason = topCard && !loopNotice ? matchScore(topCard, profile).reason : "";
+  const topMatch = useMemo(() => {
+    if (!topCard) return null;
+    const baseline = state.seen[topCard.id] ?? state.swipes[topCard.id]?.version;
+    const updatedSinceSeen = baseline !== undefined && (topCard.version ?? 1) > baseline;
+    return matchScore(topCard, profile, { updatedSinceSeen });
+  }, [topCard, profile, state.seen, state.swipes]);
 
   const featured: ReadonlySet<string> = useMemo(
     () => new Set(queue.filter((p) => isFeatured(p)).map((p) => p.id)),
@@ -129,7 +144,7 @@ export function BrowsePage({ onGoReviews }: Props) {
           <>
             <p className="min-w-0 pr-7 leading-snug">
               <span className="text-base font-semibold">{toast.product.name}</span>{" "}
-              <span className="text-sm text-white/70">skipped</span>
+              <span className="text-sm text-white/70">passed</span>
             </p>
             <div className="flex items-center gap-4">
               <button
@@ -169,7 +184,7 @@ export function BrowsePage({ onGoReviews }: Props) {
       <Toast key={toast.id} onDismiss={dismiss} seconds={2}>
         <p className="min-w-0 pr-7 leading-snug">
           <span className="text-base font-semibold">{toast.product.name}</span>{" "}
-          <span className="text-sm text-white/70">added to My reviews</span>
+          <span className="text-sm text-white/70">saved to My teams</span>
         </p>
         <div className="flex items-center gap-4">
           <button
@@ -180,7 +195,7 @@ export function BrowsePage({ onGoReviews }: Props) {
               onGoReviews();
             }}
           >
-            Review now
+            Offer help
           </button>
           <button type="button" className="text-white/75 underline underline-offset-2" onClick={() => undo(toast.product)}>
             Undo
@@ -189,29 +204,9 @@ export function BrowsePage({ onGoReviews }: Props) {
       </Toast>
     ) : null;
 
-  const rowAction = (p: Product) => (
-    <div className="flex shrink-0 items-center gap-1.5">
-      <button
-        type="button"
-        onClick={() => swipe(p, "left")}
-        aria-label={`Not interested in ${p.name}`}
-        className="grid size-10 place-items-center rounded-full bg-surface text-muted ring-1 ring-line"
-      >
-        <Icon name="close" className="size-5" />
-      </button>
-      <IntroButton product={p} compact onOpen={() => setIntro(p)} />
-      <button
-        type="button"
-        onClick={() => swipe(p, "right")}
-        aria-label={`Review ${p.name} later`}
-        className="grid size-10 place-items-center rounded-full bg-interest text-white"
-      >
-        <Icon name="eye" className="size-5" />
-      </button>
-    </div>
-  );
-
   return (
+    // A plain white page, like onboarding; it cancels the app's grey canvas on this screen.
+    <div className="-mx-4 -mb-24 -mt-4 flex min-h-0 flex-1 flex-col bg-white px-4 pb-24 pt-4">
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {floatNote && (
         // Zero-height sticky anchor, so the note floats over the page instead of pushing the card down.
@@ -219,76 +214,55 @@ export function BrowsePage({ onGoReviews }: Props) {
           <div className="absolute inset-x-0 top-0 flex justify-center">{floatNote}</div>
         </div>
       )}
-      <div className="flex items-center gap-2">
-        <label className="relative block min-w-0 flex-1" htmlFor="browse-search">
-          <span className="sr-only">Search products</span>
-          <Icon
-            name="search"
-            className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted"
-          />
-          <input
-            id="browse-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search teams or industries"
-            className="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-4 text-[0.95rem]"
-          />
-        </label>
-        <div
-          className="grid shrink-0 grid-cols-2 gap-0.5 rounded-full bg-surface p-0.5 ring-1 ring-line"
-          role="group"
-          aria-label="View"
-        >
-          {(["swipe", "list"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={`rounded-full px-3 py-2 text-xs font-semibold capitalize ${view === v ? "bg-navy text-white" : "text-muted"}`}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-      </div>
+      <label className="relative block" htmlFor="browse-search">
+        <span className="sr-only">Search teams</span>
+        <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+        <input
+          id="browse-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search teams or industries"
+          className="w-full rounded-full border border-line bg-white py-3 pl-12 pr-4 text-[0.95rem] shadow-sm"
+        />
+      </label>
 
-      {queue.length && view === "list" ? (
-        <ul className="flex flex-col gap-2 pb-2">
-          {queue.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 ring-1 ring-line">
-              <button
-                type="button"
-                onClick={() => openProduct(p)}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                aria-label={`Open ${p.name}`}
-              >
-                <CoverArt product={p} featured={featured.has(p.id)} className="size-14 shrink-0 rounded-xl" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display font-semibold text-navy">{p.name}</span>
-                  {(updated.has(p.id) || passedIds.has(p.id)) && (
-                    <span className="mt-0.5 flex flex-wrap gap-1">
-                      {updated.has(p.id) && (
-                        <span className="whitespace-nowrap rounded-full bg-interest/15 px-2 py-0.5 text-[0.7rem] font-bold text-interest-deep">
-                          Recently updated
-                        </span>
-                      )}
-                      {passedIds.has(p.id) && (
-                        <span className="whitespace-nowrap rounded-full bg-canvas px-2 py-0.5 text-[0.7rem] font-semibold text-muted ring-1 ring-line">
-                          Passed before
-                        </span>
-                      )}
-                    </span>
-                  )}
-                  <span className="line-clamp-1 block text-xs text-muted">{teamSummary(p)}</span>
-                  <span className="line-clamp-2 mt-0.5 block text-sm">{p.pitchProblem}</span>
-                </span>
-              </button>
-              {rowAction(p)}
+      {q ? (
+        // Results open in their own list; tap a team to read about it and decide, exactly as from the card.
+        results.length ? (
+          <ul className="flex flex-col gap-2.5 pb-2" aria-label="Search results">
+            <li className="px-1 text-sm text-muted">
+              {results.length} {results.length === 1 ? "team" : "teams"} for "{query.trim()}"
             </li>
-          ))}
-        </ul>
+            {results.map((p) => {
+              const status = statusOf(p.id);
+              return (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => openProduct(p)}
+                    className="flex w-full flex-col gap-1.5 rounded-2xl bg-white p-4 text-left shadow-[0_10px_24px_-16px_rgba(0,40,100,0.35)] ring-1 ring-line"
+                  >
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="font-display text-[1.05rem] font-bold leading-tight text-navy">{p.name}</span>
+                      {status && <span className="shrink-0 rounded-full bg-royal/10 px-2.5 py-0.5 text-xs font-semibold text-navy">{status}</span>}
+                    </span>
+                    <span className="line-clamp-2 text-[0.92rem] leading-snug text-ink/85">{p.tagline}</span>
+                    {needsLine(p) && <span className="text-xs leading-snug text-muted">Looking for {needsLine(p)}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-card bg-white p-8 text-center ring-1 ring-line">
+            <h2 className="font-display text-xl font-bold text-navy">No teams match</h2>
+            <p className="max-w-xs text-muted">Try a different word.</p>
+            <button type="button" onClick={() => setQuery("")} className="whitespace-nowrap rounded-full px-4 py-2 font-medium text-royal ring-1 ring-royal">
+              Clear search
+            </button>
+          </div>
+        )
       ) : queue.length ? (
         <SwipeDeck
           products={queue}
@@ -299,6 +273,17 @@ export function BrowsePage({ onGoReviews }: Props) {
           featured={featured}
           updated={updated}
           returning={returning}
+          below={
+            topMatch && !loopNotice ? (
+              <button
+                type="button"
+                onClick={() => setWhyOpen(true)}
+                className="mx-auto -mt-1 pb-1 text-[0.78rem] text-muted underline decoration-muted/40 underline-offset-2 hover:text-navy"
+              >
+                How was this ranked?
+              </button>
+            ) : undefined
+          }
           // Below the card, so the pop-up that floats over the top of the page never covers it.
           caption={
             loopNotice ? (
@@ -310,35 +295,16 @@ export function BrowsePage({ onGoReviews }: Props) {
                 <Icon name="refresh" className="mr-1.5 inline size-4 align-text-bottom text-royal" />
                 {loopNotice}
               </p>
-            ) : matchReason ? (
-              <p key={matchReason} role="status" className="anim-fade -mb-1 px-2 text-center text-[0.82rem] leading-snug text-navy">
-                {matchReason}
-              </p>
             ) : undefined
           }
         />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-card bg-surface p-8 text-center ring-1 ring-line">
-          <h2 className="font-display text-xl font-bold text-navy">
-            {query.trim() ? "No products match" : "You have seen everything here"}
-          </h2>
-          <p className="max-w-xs text-muted">
-            {query.trim()
-              ? "Try a different word."
-              : "Your saved teams are in My reviews."}
-          </p>
+          <h2 className="font-display text-xl font-bold text-navy">You have seen every team</h2>
+          <p className="max-w-xs text-muted">Your saved teams are in My teams.</p>
           <div className="flex gap-2">
-            {query.trim() && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="rounded-full px-4 py-2 font-medium text-royal ring-1 ring-royal"
-              >
-                Clear search
-              </button>
-            )}
-            <button type="button" onClick={onGoReviews} className="rounded-full bg-navy px-4 py-2 font-medium text-white">
-              Open My reviews
+            <button type="button" onClick={onGoReviews} className="whitespace-nowrap rounded-full bg-navy px-4 py-2 font-medium text-white">
+              Open My teams
             </button>
           </div>
         </div>
@@ -358,7 +324,7 @@ export function BrowsePage({ onGoReviews }: Props) {
                 onClick={() => swipe(open.product, "left")}
                 className="flex-1 whitespace-nowrap rounded-full px-2 py-2.5 text-sm font-semibold text-ink ring-1 ring-line"
               >
-                Not interested
+                Pass
               </button>
               {state.evaluations.some((e) => e.productId === open.product.id) ? (
                 // Once you have written something the venture is already in My reviews, so this is where you finish.
@@ -376,7 +342,7 @@ export function BrowsePage({ onGoReviews }: Props) {
                   className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-interest px-2 py-2.5 text-sm font-semibold text-white"
                 >
                   <Icon name="eye" className="size-4" />
-                  Review later
+                  Save
                 </button>
               )}
             </div>
@@ -384,6 +350,8 @@ export function BrowsePage({ onGoReviews }: Props) {
         />
       )}
       {intro && <IntroSheet product={intro} onClose={() => setIntro(null)} />}
+      {whyOpen && topCard && topMatch && <MatchBreakdown product={topCard} match={topMatch} onClose={() => setWhyOpen(false)} />}
+    </div>
     </div>
   );
 }

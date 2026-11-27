@@ -24,7 +24,7 @@ export function feedbackItems(evaluations: Evaluation[]): FeedbackItem[] {
       if (text) items.push({ ...base, key: `${e.id}:${dim}`, field: dim, text, rating: e.ratings[dim] });
     });
     if (e.comment) items.push({ ...base, key: `${e.id}:general`, field: "general", text: e.comment });
-    if (e.reactions.intro) {
+    if (e.reactions.network || e.reactions.customers) {
       items.push({
         ...base,
         key: `${e.id}:intro`,

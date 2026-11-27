@@ -4,10 +4,12 @@ export type Provider = "duke_netid" | "linkedin" | "google";
 export type ListingStatus = "draft" | "live" | "archived";
 export type Stage = "Early research" | "Prototype" | "Validating";
 export type DimensionKey = "problem" | "market" | "edge" | "readiness" | "revenue";
-export type ReactionKey = "use" | "invest" | "intro";
+/** What a viewer offers a team. The same five options as a team's needs. */
+export type ReactionKey = NeedKey;
 /** What a team asks for, and (matched against expertise) what a mentor can give. */
 export type NeedKey = "mentorship" | "network" | "technical" | "customers" | "capital";
-export type ExpertiseKey = "product" | "engineering" | "go_to_market" | "fundraising" | "regulatory" | "operations" | "connections";
+/** What a person can offer. The same list as what a team asks for, so a match is a direct match. */
+export type ExpertiseKey = NeedKey;
 /** What a product is built from. A different question from the industry it serves. */
 export type TechKey = "software" | "hardware";
 /** The industry a product serves. */
@@ -98,6 +100,8 @@ export interface Product {
   updateChanges?: UpdateChanges;
   /** Data URL of the team photo, or empty until the team uploads one. */
   teamPhoto?: string;
+  /** A picture of the product in use (a screenshot or demo photo), shown at the top of the detail sheet. */
+  demoPhoto?: string;
   deckName?: string;
   status: ListingStatus;
   ownerIds?: string[];

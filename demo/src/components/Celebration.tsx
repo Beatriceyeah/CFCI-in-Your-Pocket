@@ -33,13 +33,13 @@ export function Celebration({
         </span>
         <h2 className="font-display text-3xl font-bold text-navy">Thank you!</h2>
         <p className="text-[1.02rem] leading-snug">
-          You are helping the {teamName} team improve. Students read every word of what you shared.
+          Thanks for helping {teamName}. The students will read every word.
         </p>
         <p className="rounded-full bg-interest/15 px-4 py-1.5 text-sm font-semibold text-interest-deep">
-          {helped} {helped === 1 ? "team" : "teams"} helped so far
+          You have helped {helped} {helped === 1 ? "team" : "teams"}
         </p>
         <button type="button" onClick={onDone} className="mt-1 rounded-full bg-navy px-7 py-2.5 font-semibold text-white">
-          Keep helping teams
+          Back to teams
         </button>
       </div>
     </div>

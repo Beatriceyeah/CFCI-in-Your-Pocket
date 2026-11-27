@@ -14,7 +14,7 @@ const take = (version?: number): Evaluation => ({
   viewerLabel: "Viewer",
   ratings: {},
   notes: {},
-  reactions: { use: false, invest: false, intro: false },
+  reactions: { mentorship: false, network: false, technical: false, customers: false, capital: false },
   introNote: "",
   comment: "",
   version,

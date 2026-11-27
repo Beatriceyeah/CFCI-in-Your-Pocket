@@ -19,7 +19,8 @@
   --color-danger: #b42318;
   --color-danger-soft: #fee4e2;
 
-  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* One typeface for everything: headings are the same family, just heavier. */
+  --font-display: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-card: 1.25rem;
 }
@@ -177,7 +178,7 @@ dd {
 
 @container (max-height: 480px) {
   .pc-line-text {
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 5;
   }
   .pc-team {
     gap: 0.5rem;
@@ -210,24 +211,39 @@ dd {
   }
 }
 
-@container (max-height: 480px) {
-  /* The team's ask stays on the card: one tighter line, with the title and gaps giving back the room. */
-  .pc-needs {
-    -webkit-line-clamp: 1;
-    font-size: 0.8rem;
+@container (max-height: 580px) {
+  /* The panel, the title and the "Looking for" pills all give back room, so two builders still fit under them. */
+  .pc-top {
+    gap: 0.5rem;
+  }
+  .pc-panel {
+    gap: 0.5rem;
   }
   .pc-body {
     gap: 0.5rem;
   }
-  .pc-pitches {
-    gap: 0.5rem;
-  }
   .pc-title {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
+  }
+  .pc-line-text {
+    font-size: 1.1rem;
+  }
+  .pc-group {
+    gap: 0.75rem;
+  }
+  .pc-needs {
+    gap: 0.375rem;
+  }
+  .pc-needs ul {
+    gap: 0.375rem;
+  }
+  .pc-needs li {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.82rem;
   }
 }
 
-@container (max-height: 400px) {
+@container (max-height: 380px) {
   .pc-needs {
     display: none;
   }
@@ -251,7 +267,7 @@ dd {
     display: none;
   }
   .pc-line-text {
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
   }
   .pc-team {
     gap: 0.25rem;
@@ -270,7 +286,7 @@ dd {
 }
 
 @container (max-height: 310px) {
-  .pc-line-text,
+  /* The one-liner keeps two lines even here: it is the one thing the card must say. */
   .pc-member-detail {
     -webkit-line-clamp: 1;
   }

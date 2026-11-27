@@ -3,8 +3,10 @@ import { STAGE_NOTE } from "../data/dimensions";
 import type { ChangedField, DimensionKey, Product, UpdateChanges } from "../types";
 import { freshnessLabel } from "../lib/analytics";
 import { describeMember } from "../lib/team";
+import { useStore } from "../store/StoreContext";
+import { LinkedInLink } from "./LinkedInLink";
+import { NeedPill } from "./NeedPill";
 import { PersonAvatar } from "./TeamPhoto";
-import { needLabel } from "../data/profile";
 
 const MARKET_LABEL: Record<string, string> = {
   TAM: "Market size (TAM)",
@@ -89,6 +91,9 @@ export function ProductOverview({
   /** When given, the parts the team changed since the viewer last looked are marked. */
   changes?: UpdateChanges;
 }) {
+  const { state } = useStore();
+  // The needs you said you can help with get a light blue fill.
+  const offered = state.profile.expertise;
   const at = (key: DimensionKey) => lens?.(key) ?? null;
   const isField = (f: ChangedField) => !!changes?.fields.includes(f);
   const newPoints = (list: "edge" | "traction" | "next") => changes?.items[list] ?? [];
@@ -129,7 +134,7 @@ export function ProductOverview({
             return (
               <li key={m.name} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
                 <PersonAvatar member={m} index={i} className="size-12" />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="font-display text-[1.1rem] font-semibold leading-tight text-navy">{m.name}</p>
                   <p className="mt-0.5 flex flex-wrap gap-x-2.5 text-[0.88rem] leading-snug">
                     {who.length > 0 && <span className="whitespace-nowrap text-ink">{who.join(" · ")}</span>}
@@ -144,17 +149,8 @@ export function ProductOverview({
                       {m.why}
                     </p>
                   )}
-                  {m.linkedin && (
-                    <a
-                      href={m.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block text-[0.88rem] font-semibold text-royal underline underline-offset-2"
-                    >
-                      LinkedIn
-                    </a>
-                  )}
                 </div>
+                {m.linkedin && <LinkedInLink href={m.linkedin} name={m.name} />}
               </li>
             );
           })}
@@ -199,9 +195,7 @@ export function ProductOverview({
         {(product.needs?.length ?? 0) > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="What the team needs">
             {product.needs!.map((n) => (
-              <li key={n} className="rounded-full bg-royal/10 px-3 py-1 text-sm font-semibold text-navy">
-                {needLabel(n)}
-              </li>
+              <NeedPill key={n} need={n} matched={offered.includes(n)} />
             ))}
           </ul>
         )}

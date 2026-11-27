@@ -20,10 +20,10 @@ export const SAMPLE_NEEDS: Record<string, { needs: NeedKey[]; fundraising?: Fund
   "fly-surgical": { needs: ["customers", "mentorship"] },
 };
 
-/** Sample LinkedIn links point to the LinkedIn home page: the demo has no real profiles. */
-export const SAMPLE_LINKEDIN_FOR = new Set(["circadian-labs", "clinical-sentinel", "kinema"]);
-export const withSampleLinks = (id: string, team: TeamMember[]): TeamMember[] =>
-  SAMPLE_LINKEDIN_FOR.has(id) ? team.map((m) => (/Faculty|Professor/.test(m.role) ? m : { ...m, linkedin: "https://www.linkedin.com/" })) : team;
+/** Every student has a LinkedIn mark (people sign in with it). The demo has no real profiles, so each link goes to the
+ *  LinkedIn home page. Faculty advisors get none. */
+export const withSampleLinks = (_id: string, team: TeamMember[]): TeamMember[] =>
+  team.map((m) => (/Faculty|Professor/.test(m.role) ? m : { ...m, linkedin: "https://www.linkedin.com/" }));
 
 /** Technology and industry tags for the 16 demo products (made up from their one-line descriptions, for the demo). */
 export const SAMPLE_TAGS: Record<string, { tech: TechKey[]; industries: IndustryKey[] }> = {

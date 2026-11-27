@@ -24,6 +24,8 @@ interface Props {
   notice?: ReactNode;
   /** A line of text between the card and the buttons (for example, that ventures you passed on are coming round). */
   caption?: ReactNode;
+  /** Quiet text under the buttons. */
+  below?: ReactNode;
   /** Set right after Undo: the card with this id flies back in from the side it left. */
   returning?: { productId: string; direction: "left" | "right" } | null;
 }
@@ -38,6 +40,7 @@ export function SwipeDeck({
   onIntro,
   notice,
   caption,
+  below,
   returning,
 }: Props) {
   const [dx, setDx] = useState(0);
@@ -80,9 +83,13 @@ export function SwipeDeck({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="relative min-h-0 flex-1">
+        {/* Cards waiting underneath, fanned out a little like a stack. */}
+        {next && (
+          <div className="absolute inset-0 translate-y-5 rotate-[4deg] scale-[0.9] rounded-[1.75rem] bg-white/70 shadow-lg" aria-hidden="true" />
+        )}
         {next && (
           <div
-            className="absolute inset-0 scale-[0.95] opacity-80"
+            className="absolute inset-0 translate-y-2.5 -rotate-[3deg] scale-[0.95] opacity-90"
             aria-hidden="true"
           >
             <ProductCard product={next} featured={featured.has(next.id)} updated={updated.has(next.id)} />
@@ -129,17 +136,20 @@ export function SwipeDeck({
           }}
         >
           <ProductCard product={top} featured={featured.has(top.id)} updated={updated.has(top.id)} />
+          {/* What the swipe will do, as a soft pill that fades in as you drag: green to save, neutral to pass. */}
           <div
-            className="pointer-events-none absolute left-5 top-5 rounded-lg border-2 border-interest bg-surface/90 px-3 py-1 font-display text-lg font-bold uppercase tracking-wider text-interest-deep"
-            style={{ opacity: interest, transform: "rotate(-8deg)" }}
+            className="pointer-events-none absolute left-5 top-5 flex items-center gap-1.5 rounded-full bg-interest px-4 py-2 text-sm font-semibold text-white shadow-lg"
+            style={{ opacity: interest, transform: `scale(${0.9 + interest * 0.1})` }}
           >
-            Review later
+            <Icon name="eye" className="size-4" />
+            Save
           </div>
           <div
-            className="pointer-events-none absolute right-5 top-5 rounded-lg border-2 border-muted bg-surface/90 px-3 py-1 font-display text-lg font-bold uppercase tracking-wider text-muted"
-            style={{ opacity: skip, transform: "rotate(8deg)" }}
+            className="pointer-events-none absolute right-5 top-5 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy shadow-lg ring-1 ring-line"
+            style={{ opacity: skip, transform: `scale(${0.9 + skip * 0.1})` }}
           >
-            Not interested
+            <Icon name="close" className="size-4 text-muted" />
+            Pass
           </div>
         </div>
       </div>
@@ -154,7 +164,7 @@ export function SwipeDeck({
           <button
             type="button"
             onClick={() => commit("left")}
-            aria-label="Not interested"
+            aria-label="Pass"
             className="grid size-14 place-items-center rounded-full bg-surface text-muted shadow-md ring-1 ring-line hover:text-ink"
           >
             <Icon name="close" className="size-6" />
@@ -178,13 +188,14 @@ export function SwipeDeck({
           <button
             type="button"
             onClick={() => commit("right")}
-            aria-label="Review later"
+            aria-label="Save"
             className="grid size-14 place-items-center rounded-full bg-interest text-white shadow-md hover:brightness-95"
           >
             <Icon name="eye" className="size-6" />
           </button>
         </div>
       )}
+      {below}
     </div>
   );
 }

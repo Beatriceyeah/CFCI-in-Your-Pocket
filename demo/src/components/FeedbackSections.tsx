@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useStore } from "../store/StoreContext";
 import { notePromptFor, RATING_WORDS, REACTIONS, type Dimension } from "../data/dimensions";
+import type { Product } from "../types";
 import { Icon } from "./Icon";
 import type { EvaluationForm } from "./useEvaluation";
 
@@ -13,8 +14,8 @@ const initialsOf = (name: string): string =>
     .join("");
 
 /**
- * A comment on one section of the product, like a comment in a shared doc. Closed, it is a small "add your take"
- * link, or a bubble showing what you said. Open, it holds the score and a note. Nothing needs saving.
+ * A comment on one section of the product, like a comment in a shared doc. Closed, it is a small, friendly
+ * prompt, or a bubble showing what you said. Open, it holds the score and a note. Nothing needs saving.
  */
 export function LensComment({
   dim,
@@ -44,7 +45,7 @@ export function LensComment({
           className="flex items-center gap-1.5 rounded-full py-1 pl-2.5 pr-3 text-[0.82rem] font-medium text-royal ring-1 ring-inset ring-royal/30 hover:bg-royal/5"
         >
           <Icon name="comment" className="size-3.5" />
-          Add your take on {dim.label.toLowerCase()}
+          {dim.ask}
         </button>
       </div>
     );
@@ -147,18 +148,24 @@ export function LensComment({
 /** The closing questions and a Done button. Nothing here is required and nothing needs sending: it all saves as you go. */
 export function FeedbackFinish({
   form,
+  product,
   onDone,
   action,
 }: {
   form: EvaluationForm;
+  /** The team being looked at: only what it asks for is offered, so each tap answers a real need. */
+  product: Product;
   onDone: () => void;
   /** When given, it takes the place of the Done button (Done then lives in the sheet's bottom bar). */
   action?: ReactNode;
 }) {
-  const { state } = useStore();
-  // "Would invest" is for people who joined as investors (or have not said who they are yet).
-  const investor = state.profile.roles.includes("investor") || state.profile.roles.length === 0;
-  const choices = REACTIONS.filter((r) => !r.investorOnly || investor);
+  // Only the team's own needs (all five when it has not said); anything already ticked stays, so it can be unticked.
+  const asked = product.needs ?? [];
+  // In the order the team listed them, so the buttons line up with the pills above.
+  const ordered = asked.length ? [...asked, ...REACTIONS.map((r) => r.key).filter((k) => !asked.includes(k))] : REACTIONS.map((r) => r.key);
+  const choices = ordered
+    .filter((k) => asked.length === 0 || asked.includes(k) || form.reactions[k])
+    .map((k) => REACTIONS.find((r) => r.key === k)!);
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-5">
       <section className="flex flex-col gap-2">
@@ -166,7 +173,7 @@ export function FeedbackFinish({
           <h3 className="font-display font-semibold text-navy">How could you help this team?</h3>
           <p className="text-sm text-muted">Tap what you would be up for. The team will see it.</p>
         </div>
-        <div className={`grid gap-2 ${choices.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+        <div className="flex flex-wrap gap-2">
           {choices.map((r) => (
             <button
               key={r.key}
@@ -174,7 +181,7 @@ export function FeedbackFinish({
               aria-pressed={form.reactions[r.key]}
               title={r.hint}
               onClick={() => form.toggleReaction(r.key)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-center text-sm font-medium leading-tight [text-wrap:balance] ring-1 ring-inset ${
+              className={`flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-center text-sm font-medium leading-tight ring-1 ring-inset ${
                 form.reactions[r.key] ? "bg-interest/25 text-interest-deep ring-interest" : "bg-surface text-ink ring-line"
               }`}
             >
@@ -183,7 +190,7 @@ export function FeedbackFinish({
             </button>
           ))}
         </div>
-        {form.reactions.intro && (
+        {(form.reactions.network || form.reactions.customers) && (
           <input
             value={form.introNote}
             onChange={(e) => form.setIntroNote(e.target.value)}

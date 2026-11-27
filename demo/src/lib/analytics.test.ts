@@ -65,7 +65,7 @@ describe("feedbackItems", () => {
         viewerLabel: "Angel investor",
         ratings: { market: 4 },
         notes: { market: "Good market" },
-        reactions: { use: false, invest: false, intro: true },
+        reactions: { mentorship: false, network: true, technical: false, customers: false, capital: false },
         introNote: "A clinic",
         comment: "Nice work",
         at: "2026-10-01T00:00:00.000Z",

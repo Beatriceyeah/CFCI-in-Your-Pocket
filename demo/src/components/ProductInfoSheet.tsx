@@ -82,7 +82,7 @@ function FeedbackOverview({
     <>
       {hasChanged && summary && <UpdateSummaryCard summary={summary} from={seenAtOpen.current ?? 1} to={product.version ?? 1} marked={!!product.updateChanges} />}
       <ProductOverview product={product} lens={lens} changes={hasChanged ? product.updateChanges : undefined} />
-      <FeedbackFinish form={form} onDone={() => doneRef.current()} action={introAction} />
+      <FeedbackFinish form={form} product={product} onDone={() => doneRef.current()} action={introAction} />
       {celebrating && (
         <Celebration
           teamName={product.name}
@@ -115,6 +115,20 @@ export function ProductInfoSheet({
       onClose={onClose}
       footer={typeof footer === "function" ? footer(() => doneRef.current()) : footer}
     >
+      {/* A picture of the product in use. Until a team uploads one, a plain placeholder holds the spot. */}
+      {product.demoPhoto ? (
+        <img src={product.demoPhoto} alt={`${product.name} in use`} className="h-48 w-full object-cover" />
+      ) : (
+        <div className="flex h-48 w-full flex-col items-center justify-center gap-2 bg-royal/[0.06] text-royal/60" role="img" aria-label="Demo photo placeholder">
+          <svg viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m4 18 5.5-5.5 3.5 3.5 2.5-2.5L20 18" />
+          </svg>
+          <p className="text-sm font-medium">Demo photo</p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-5 p-5">
         {asks ? (
           <FeedbackOverview

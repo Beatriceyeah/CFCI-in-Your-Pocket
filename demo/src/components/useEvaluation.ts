@@ -3,7 +3,7 @@ import { DIMENSIONS } from "../data/dimensions";
 import { useStore } from "../store/StoreContext";
 import type { DimensionKey, Evaluation, Product, ReactionKey } from "../types";
 
-const EMPTY_REACTIONS: Record<ReactionKey, boolean> = { use: false, invest: false, intro: false };
+const EMPTY_REACTIONS: Record<ReactionKey, boolean> = { mentorship: false, network: false, technical: false, customers: false, capital: false };
 
 /**
  * One viewer's take on one product. It works like a shared doc: every change is saved on its own, the team and
@@ -40,7 +40,7 @@ export function useEvaluation(product: Product) {
       unsure,
       notes,
       reactions,
-      introNote: reactions.intro ? introNote.trim() : "",
+      introNote: reactions.network || reactions.customers ? introNote.trim() : "",
       comment: comment.trim(),
       partial: DIMENSIONS.some((d) => d.required && ratings[d.key] === undefined && !unsure[d.key]) || undefined,
       version: productVersion,

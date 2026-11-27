@@ -298,13 +298,13 @@ export function TeamFeedbackPage({
             );
           })}
         </ul>
-        <div className="grid grid-cols-3 gap-2 border-t border-line pt-3 text-center">
+        <div className="grid grid-cols-5 gap-1 border-t border-line pt-3 text-center">
           {REACTIONS.map((r) => (
             <div key={r.key}>
               <p className="font-display text-2xl font-bold tabular-nums text-navy">
                 {stats.reactions[r.key]}
               </p>
-              <p className="text-xs text-muted">{r.label}</p>
+              <p className="text-[0.7rem] leading-tight text-muted">{r.short}</p>
             </div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EXPERTISE, INDUSTRIES, TECH } from "../data/profile";
-import type { Profile } from "../types";
+import type { ExpertiseKey, IndustryKey, Profile, TechKey } from "../types";
 import { Icon, type IconName } from "./Icon";
 
 export type Draft = Omit<Profile, "done">;
@@ -18,76 +18,53 @@ interface Copy {
 }
 export const COPY: Record<StepKey, Copy & { title: string }> = {
   interests: { light: "What are you", bold: "interested in?", hint: "Pick as many as you like.", title: "What are you interested in?" },
-  expertise: { light: "What are you", bold: "good at?", hint: "We'll show you teams that need your skills first.", title: "What are you good at?" },
+  expertise: { light: "How can you", bold: "help?", hint: "We'll show you teams looking for this first.", title: "How can you help?" },
 };
 
 export function Heading({ copy }: { copy: Copy }) {
+  // One weight, two tones: the question reads as one line of the same type, with the key words darker.
   return (
-    <h1 className="font-display text-[2rem] leading-[1.1] tracking-tight text-navy [text-wrap:balance]">
-      <span className="font-sans font-normal text-navy/60">{copy.light}</span> <span className="font-bold">{copy.bold}</span>
+    <h1 className="font-display text-[2rem] font-bold leading-[1.1] tracking-tight text-navy [text-wrap:balance]">
+      <span className="text-navy/55">{copy.light}</span> {copy.bold}
     </h1>
   );
 }
 
-// Soft blocks with one calm colour family (Duke blue tints), like the friendly onboarding screens people know: each
-// choice is a tile with a big rounded shape tucked into the corner and a small line icon on it. Three tints rotate so
-// neighbours differ. Picked = a deeper blue tint with a blue outline and a filled check.
-const TONES = [
-  { bg: "#f4f8fe", shape: "#e0eafa" },
-  { bg: "#eef4fc", shape: "#d6e4f8" },
-  { bg: "#f8fbff", shape: "#e4edfa" },
-];
-// Different corner shapes so the tiles do not look stamped.
-const SHAPES = ["rounded-[42%_58%_55%_45%]", "rounded-full", "rounded-[55%_45%_40%_60%]", "rounded-[30%]"];
-
-function PastelTile({
-  on,
-  onClick,
-  label,
-  blurb,
-  icon,
-  tone,
-  tall = false,
-  wide = false,
+// Every option is a slim capsule row with a thin outline: a small round icon, the label, and a check on the right once
+// it is picked (the outline darkens too). Plain and quick to scan, like the onboarding screens people already know.
+function ChoiceList({
+  items,
+  isOn,
+  onToggle,
 }: {
-  on: boolean;
-  onClick: () => void;
-  label: string;
-  blurb?: string;
-  icon?: string;
-  tone: number;
-  tall?: boolean;
-  /** Spans both columns: used for the last tile when the count is odd, so no tile sits alone. */
-  wide?: boolean;
+  items: { key: string; label: string; icon?: string }[];
+  isOn: (key: string) => boolean;
+  onToggle: (key: string) => void;
 }) {
-  const t = TONES[tone % TONES.length]!;
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      style={{ backgroundColor: on ? "#c3d6f4" : t.bg }}
-      className={`${wide ? "col-span-2" : ""} relative flex w-full flex-col justify-between overflow-hidden rounded-3xl p-4 text-left transition active:scale-[0.98] ${
-        tall ? "min-h-[9.5rem]" : "min-h-[7.25rem]"
-      } ${on ? "ring-2 ring-royal" : "ring-1 ring-[#dce7f7]"}`}
-    >
-      <span aria-hidden="true" style={{ backgroundColor: on ? "#9dbbea" : t.shape }} className={`absolute -bottom-6 -right-5 size-24 ${SHAPES[tone % SHAPES.length]}`} />
-      {icon && (
-        <span aria-hidden="true" className="absolute bottom-3.5 right-3.5 text-navy/80">
-          <Icon name={icon as IconName} className="size-8" />
-        </span>
-      )}
-      <span className="relative">
-        <span className={`block font-display text-[1.02rem] font-semibold leading-tight [text-wrap:balance] text-navy`}>{label}</span>
-        {blurb && <span className={`mt-1 block max-w-[85%] text-[0.8rem] leading-snug text-navy/65`}>{blurb}</span>}
-      </span>
-      <span
-        aria-hidden="true"
-        className={`relative mt-3 grid size-6 place-items-center rounded-full transition ${on ? "bg-royal text-white" : "bg-white/70 ring-1 ring-inset ring-navy/15"}`}
-      >
-        {on && <Icon name="check" className="size-3.5" />}
-      </span>
-    </button>
+    <ul className="flex flex-col gap-2.5">
+      {items.map((it) => {
+        const on = isOn(it.key);
+        return (
+          <li key={it.key}>
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => onToggle(it.key)}
+              className={`flex min-h-[3.25rem] w-full items-center gap-3 rounded-full bg-white py-2 pl-2.5 pr-4 text-left transition ${
+                on ? "ring-[1.5px] ring-navy" : "ring-1 ring-navy/20 hover:ring-navy/40"
+              }`}
+            >
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-royal/10 text-royal">
+                <Icon name={(it.icon ?? "check") as IconName} className="size-[1.1rem]" />
+              </span>
+              <span className={`flex-1 text-[1rem] leading-snug text-navy ${on ? "font-semibold" : "font-medium"}`}>{it.label}</span>
+              {on && <Icon name="check" className="size-5 shrink-0 text-royal" />}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -98,29 +75,29 @@ export function ProfileStep({ step, draft, onChange }: { step: StepKey; draft: D
         <div className="flex flex-col gap-7">
           <section className="flex flex-col gap-3" aria-label="Kind of product">
             <h2 className="font-display text-[1.05rem] font-semibold text-navy">What kind of product?</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {TECH.map((t, n) => (
-                <PastelTile key={t.key} tall tone={n} on={draft.tech.includes(t.key)} icon={t.icon} label={t.label} blurb={t.blurb} onClick={() => onChange({ tech: toggle(draft.tech, t.key) })} />
-              ))}
-            </div>
+            <ChoiceList
+              items={TECH}
+              isOn={(k) => draft.tech.includes(k as TechKey)}
+              onToggle={(k) => onChange({ tech: toggle(draft.tech, k as TechKey) })}
+            />
           </section>
           <section className="flex flex-col gap-3" aria-label="Industry">
             <h2 className="font-display text-[1.05rem] font-semibold text-navy">Which industries?</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {INDUSTRIES.map((t, n) => (
-                <PastelTile key={t.key} tone={n + 2} on={draft.industries.includes(t.key)} icon={t.icon} label={t.label} onClick={() => onChange({ industries: toggle(draft.industries, t.key) })} />
-              ))}
-            </div>
+            <ChoiceList
+              items={INDUSTRIES}
+              isOn={(k) => draft.industries.includes(k as IndustryKey)}
+              onToggle={(k) => onChange({ industries: toggle(draft.industries, k as IndustryKey) })}
+            />
           </section>
         </div>
       );
     case "expertise":
       return (
-        <div className="grid grid-cols-2 gap-3">
-          {EXPERTISE.map((e, n) => (
-            <PastelTile key={e.key} wide={EXPERTISE.length % 2 === 1 && n === EXPERTISE.length - 1} tone={n + 1} on={draft.expertise.includes(e.key)} icon={e.icon} label={e.label} onClick={() => onChange({ expertise: toggle(draft.expertise, e.key) })} />
-          ))}
-        </div>
+        <ChoiceList
+          items={EXPERTISE}
+          isOn={(k) => draft.expertise.includes(k as ExpertiseKey)}
+          onToggle={(k) => onChange({ expertise: toggle(draft.expertise, k as ExpertiseKey) })}
+        />
       );
   }
 }
@@ -154,7 +131,7 @@ export function ProfileCompact({ draft, onChange }: { draft: Draft; onChange: (p
       chips: INDUSTRIES.map((t) => <SmallChip key={t.key} on={draft.industries.includes(t.key)} label={t.label} onClick={() => onChange({ industries: toggle(draft.industries, t.key) })} />),
     },
     {
-      title: "What you are good at",
+      title: "How you can help",
       chips: EXPERTISE.map((e) => <SmallChip key={e.key} on={draft.expertise.includes(e.key)} label={e.label} onClick={() => onChange({ expertise: toggle(draft.expertise, e.key) })} />),
     },
   ];

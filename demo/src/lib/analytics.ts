@@ -52,7 +52,7 @@ export function computeStats(
     dimensionAvg[d.key] = averageOf(vals);
     all.push(...vals);
   }
-  const reactions: Record<ReactionKey, number> = { use: 0, invest: 0, intro: 0 };
+  const reactions: Record<ReactionKey, number> = { mentorship: 0, network: 0, technical: 0, customers: 0, capital: 0 };
   for (const e of evaluations) {
     (Object.keys(reactions) as ReactionKey[]).forEach((k) => {
       if (e.reactions[k]) reactions[k] += 1;

@@ -55,7 +55,7 @@ export function App() {
   const NAV: Record<Persona, NavItem[]> = {
     external: [
       { key: "browse", label: "Browse", icon: "browse" },
-      { key: "reviews", label: "My reviews", icon: "list", badge: updatedCount },
+      { key: "reviews", label: "My teams", icon: "list", badge: updatedCount },
       { key: "me", label: "Me", icon: "user" },
     ],
     team: [

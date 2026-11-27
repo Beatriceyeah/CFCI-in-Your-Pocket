@@ -1,3 +1,4 @@
+import { needLabel } from "../../data/profile";
 import { useState } from "react";
 import { IntroButton, IntroSheet } from "../../components/ConnectBox";
 import { CoverArt } from "../../components/CoverArt";
@@ -68,9 +69,9 @@ export function MyReviewsPage() {
   );
 
   const tabs: { key: Tab; label: string; count: number; dot?: boolean; soft?: boolean }[] = [
-    { key: "later", label: "Review later", count: later.length, dot: updatedSaved.length > 0 },
-    { key: "reviewed", label: "Reviewed", count: reviewed.length, dot: updated.length > 0 },
-    { key: "no", label: "Not interested", count: passed.length, dot: updatedPassed.length > 0, soft: true },
+    { key: "later", label: "Saved", count: later.length, dot: updatedSaved.length > 0 },
+    { key: "reviewed", label: "Helping", count: reviewed.length, dot: updated.length > 0 },
+    { key: "no", label: "Passed", count: passed.length, dot: updatedPassed.length > 0, soft: true },
   ];
 
   const open = (p: Product, focus: boolean) => {
@@ -114,6 +115,11 @@ export function MyReviewsPage() {
         <p className={`line-clamp-2 text-sm leading-snug ${flagged ? "" : "text-muted"}`}>
           {flagged ? (p.updateSummary?.headline ?? p.updateNote ?? p.tagline) : p.tagline}
         </p>
+        {(p.needs?.length ?? 0) > 0 && (
+          <p className="text-xs leading-snug text-muted">
+            Looking for {p.needs!.map((n) => needLabel(n).toLowerCase()).join(", ")}
+          </p>
+        )}
         <div className="mt-0.5 flex flex-wrap items-center gap-2">{actions}</div>
       </div>
     </li>
@@ -132,14 +138,14 @@ export function MyReviewsPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-2xl font-bold text-navy">My reviews</h1>
+        <h1 className="font-display text-2xl font-bold text-navy">My teams</h1>
         <p className="text-sm text-muted">
-          Everything you add saves automatically, like a shared doc. Students read every note.
+          The teams you saved and the ones you are helping. Whatever you write saves on its own, and the students read it.
         </p>
         {helped > 0 && (
           <p className="mt-2 rounded-2xl bg-interest/10 px-4 py-2.5 text-sm font-semibold leading-snug text-interest-deep">
             <span className="block text-base font-bold">Thank you!</span>
-            You're helping {helped} {helped === 1 ? "team" : "teams"} build better.
+            You are helping {helped} {helped === 1 ? "team" : "teams"}.
           </p>
         )}
       </div>
@@ -192,14 +198,14 @@ export function MyReviewsPage() {
                   actions: (
                     <>
                       <button type="button" onClick={() => open(p, true)} className={primary}>
-                        Review now
+                        Offer help
                       </button>
                       <IntroButton product={p} compact onOpen={() => setIntro(p)} />
                     </>
                   ),
                 }),
               )
-            : empty("Tap Review later on a venture in Browse and it waits for you here."))}
+            : empty("Tap the eye on a team you like in Browse, and it waits for you here."))}
         {tab === "reviewed" &&
           (reviewed.length
             ? reviewed.map((p) => {
@@ -211,12 +217,12 @@ export function MyReviewsPage() {
                     seeChanges(p)
                   ) : (
                     <button type="button" onClick={() => open(p, true)} className={outline}>
-                      Edit
+                      Edit my note
                     </button>
                   ),
                 });
               })
-            : empty("Nothing reviewed yet. Open any venture and add your view beside the section."))}
+            : empty("You have not helped anyone yet. Open a team and tell them what you think, or how you can help."))}
         {tab === "no" &&
           (passed.length
             ? passed.flatMap((sw) => {
@@ -247,7 +253,7 @@ export function MyReviewsPage() {
                   ),
                 });
               })
-            : empty("Nothing here."))}
+            : empty("No teams passed. If you pass on one, it ends up here and you can bring it back."))}
       </ul>
 
       {viewing && (
@@ -272,7 +278,7 @@ export function MyReviewsPage() {
                     }}
                     className="flex-1 whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-semibold text-ink ring-1 ring-line"
                   >
-                    Mark as not interested
+                    Pass on this team
                   </button>
                 )}
                 <button

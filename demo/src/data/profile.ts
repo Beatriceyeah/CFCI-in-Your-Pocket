@@ -1,14 +1,4 @@
-import type { ExpertiseKey, IndustryKey, NeedKey, Product, TechKey } from "../types";
-
-export const EXPERTISE: { key: ExpertiseKey; label: string; icon: string }[] = [
-  { key: "product", label: "Product", icon: "list" },
-  { key: "engineering", label: "Engineering", icon: "software" },
-  { key: "go_to_market", label: "Getting to customers", icon: "share" },
-  { key: "fundraising", label: "Fundraising", icon: "coin" },
-  { key: "regulatory", label: "Regulation and compliance", icon: "info" },
-  { key: "operations", label: "Operations", icon: "refresh" },
-  { key: "connections", label: "Introductions and network", icon: "user" },
-];
+import type { IndustryKey, NeedKey, Product, TechKey } from "../types";
 
 // Two separate questions, each a list of the same kind of thing: what a product is built from (technology) and the
 // industry it serves. Products carry both tags (see data/teamNeeds.ts), so matching is exact, not guessed from text.
@@ -28,26 +18,19 @@ export const INDUSTRIES: { key: IndustryKey; label: string; blurb: string; icon:
   { key: "technology", label: "Computing and electronics", blurb: "Chips, quantum and instruments", icon: "monitor" },
 ];
 
-export const NEEDS: { key: NeedKey; label: string }[] = [
-  { key: "mentorship", label: "Mentorship" },
-  { key: "network", label: "Industry network" },
-  { key: "technical", label: "Technical advice" },
-  { key: "customers", label: "Customer introductions" },
-  { key: "capital", label: "Capital" },
+// One list for both sides: what a team is looking for and what a person can offer. Matching is a direct comparison.
+export const NEEDS: { key: NeedKey; label: string; icon: string }[] = [
+  { key: "mentorship", label: "Mentorship", icon: "user" },
+  { key: "network", label: "Industry network", icon: "share" },
+  { key: "technical", label: "Technical advice", icon: "software" },
+  { key: "customers", label: "Customer introductions", icon: "mail" },
+  { key: "capital", label: "Capital", icon: "coin" },
 ];
+/** What a person can offer, as the onboarding and My info show it: the very same options. */
+export const EXPERTISE = NEEDS;
+export const needIcon = (k: NeedKey): string => NEEDS.find((n) => n.key === k)?.icon ?? "check";
 
 export const needLabel = (k: NeedKey): string => NEEDS.find((n) => n.key === k)?.label ?? k;
 // Shorter words for the card, where the line has to fit beside the pitch.
 const SHORT: Record<NeedKey, string> = { mentorship: "mentorship", network: "network", technical: "technical advice", customers: "customer intros", capital: "capital" };
 export const needsLine = (p: Product): string => (p.needs ?? []).map((k) => SHORT[k]).join(", ");
-
-/** The need each kind of expertise or help can meet. */
-export const EXPERTISE_MEETS: Record<ExpertiseKey, NeedKey[]> = {
-  product: ["mentorship"],
-  engineering: ["technical"],
-  go_to_market: ["customers"],
-  fundraising: ["capital", "mentorship"],
-  regulatory: ["technical", "mentorship"],
-  operations: ["mentorship"],
-  connections: ["network", "customers"],
-};

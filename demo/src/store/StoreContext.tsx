@@ -1,8 +1,24 @@
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from "react";
-import type { Product } from "../types";
+import type { Evaluation, Product } from "../types";
 import { initialState, reducer, type Action, type State } from "./reducer";
 
-const STORAGE_KEY = "cfci-pocket-demo-v10";
+// Reviews saved before the five help options carry the old three reactions; carry them over so nothing is lost.
+function migrateReactions(e: Evaluation): Evaluation {
+  const r = e.reactions as unknown as Record<string, boolean>;
+  if (!("use" in r || "invest" in r || "intro" in r)) return e;
+  return {
+    ...e,
+    reactions: {
+      mentorship: !!r.use || !!r.mentorship,
+      network: !!r.intro || !!r.network,
+      technical: !!r.technical,
+      customers: !!r.customers,
+      capital: !!r.invest || !!r.capital,
+    },
+  };
+}
+
+const STORAGE_KEY = "cfci-pocket-demo-v11";
 
 function load(): State {
   try {
@@ -13,6 +29,7 @@ function load(): State {
       // Demo data saved before summaries existed: give the sample updates their summary.
       return {
         ...saved,
+        evaluations: saved.evaluations.map(migrateReactions),
         products: saved.products.map((p) => {
           const seed = base.products.find((s) => s.id === p.id);
           if (!seed?.updateSummary || (p.version ?? 1) !== (seed.version ?? 1)) return p;

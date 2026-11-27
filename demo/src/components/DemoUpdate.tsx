@@ -12,7 +12,7 @@ export function DemoUpdate({ onPosted, explain = false }: { onPosted?: (product:
   const simulate = () => {
     const update = pickDemoUpdate(state);
     if (!update) {
-      setNote("Save, review or pass on a venture first, then try again.");
+      setNote("Save, help or pass on a team first, then try again.");
       return;
     }
     dispatch({ type: "update_product", productId: update.product.id, patch: update.patch, note: update.note });
@@ -24,8 +24,7 @@ export function DemoUpdate({ onPosted, explain = false }: { onPosted?: (product:
     <div className="flex flex-col gap-2">
       {explain && (
         <p className="text-sm text-muted">
-          In a real listing, a team posts an update and the ventures you follow get a "Recently updated" mark. To see
-          that now, pretend one of your ventures just got an update.
+          When a team posts an update, the ones you follow get a "Recently updated" mark. To see that now, pretend one of your teams just posted.
         </p>
       )}
       <button

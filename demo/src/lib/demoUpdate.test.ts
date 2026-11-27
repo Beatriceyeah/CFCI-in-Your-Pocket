@@ -5,7 +5,7 @@ import { pickDemoUpdate } from "./demoUpdate";
 
 const swipe = (id: string, direction: "left" | "right"): SwipeRecord => ({ productId: id, direction, revisit: false, version: 1, at: "2026-01-01" });
 const take = (id: string): Evaluation => ({
-  id: `e-${id}`, productId: id, viewerLabel: "V", ratings: {}, notes: {}, reactions: { use: false, invest: false, intro: false }, introNote: "", comment: "", version: 1, at: "x",
+  id: `e-${id}`, productId: id, viewerLabel: "V", ratings: {}, notes: {}, reactions: { mentorship: false, network: false, technical: false, customers: false, capital: false }, introNote: "", comment: "", version: 1, at: "x",
 });
 const base = { products: SEED_PRODUCTS, swipes: {}, evaluations: [] as Evaluation[], seen: {} };
 

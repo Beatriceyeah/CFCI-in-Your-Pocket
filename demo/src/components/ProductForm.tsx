@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NEEDS } from "../data/profile";
 import type { Fundraising, NeedKey, Product, TeamMember } from "../types";
+import { fileToDataUrl } from "../lib/image";
 import { Chip } from "./Pill";
 import { TeamUploads } from "./TeamUploads";
 
@@ -45,7 +46,7 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
   const [teamPhoto, setTeamPhoto] = useState(product.teamPhoto ?? "");
   const [deckName, setDeckName] = useState(product.deckName ?? "");
   const [cover, setCover] = useState("");
-  const [video, setVideo] = useState("");
+  const [demoPhoto, setDemoPhoto] = useState(product.demoPhoto ?? "");
   const [note, setNote] = useState(initialNote);
   const [needs, setNeeds] = useState<NeedKey[]>(product.needs ?? []);
   const [round, setRound] = useState(product.fundraising?.round ?? "");
@@ -80,6 +81,7 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
             team: team.map((m) => ({ ...m, linkedin: m.linkedin?.trim() || undefined, background: m.background?.trim() || undefined, why: m.why?.trim() || undefined })),
             ...(teamPhoto ? { teamPhoto } : {}),
             ...(deckName ? { deckName } : {}),
+            ...(demoPhoto ? { demoPhoto } : {}),
           },
           note.trim(),
         );
@@ -105,10 +107,20 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
             <input id="pf-cover" type="file" accept="image/*" className="sr-only" onChange={(e) => setCover(e.target.files?.[0]?.name ?? "")} />
           </label>
         </Field>
-        <Field id="pf-video" label="Screenshot">
-          <label htmlFor="pf-video" className="cursor-pointer rounded-xl border border-dashed border-royal px-3 py-2 text-center text-sm text-royal">
-            {video || "Choose file"}
-            <input id="pf-video" type="file" accept="image/*" className="sr-only" onChange={(e) => setVideo(e.target.files?.[0]?.name ?? "")} />
+        <Field id="pf-demo" label="Demo photo" hint="Shown at the top of your page.">
+          <label htmlFor="pf-demo" className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-royal px-3 py-2 text-center text-sm text-royal">
+            {demoPhoto ? <img src={demoPhoto} alt="Demo preview" className="size-8 rounded-lg object-cover" /> : null}
+            {demoPhoto ? "Change photo" : "Choose photo"}
+            <input
+              id="pf-demo"
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) setDemoPhoto(await fileToDataUrl(file, 900));
+              }}
+            />
           </label>
         </Field>
       </div>
