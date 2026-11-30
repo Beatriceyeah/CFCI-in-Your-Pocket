@@ -65,6 +65,8 @@ export interface TeamMember {
   /** One line on their background, and one on why they are the right person for this problem. */
   background?: string;
   why?: string;
+  /** What they like doing outside the project, in a few words. */
+  hobbies?: string;
 }
 
 export interface Product {
@@ -85,6 +87,8 @@ export interface Product {
   next: string[];
   /** What the team wants help with. */
   needs?: NeedKey[];
+  /** In the team's own words: why they are building this. */
+  whyWeBuild?: string;
   tech?: TechKey[];
   industries?: IndustryKey[];
   fundraising?: Fundraising;

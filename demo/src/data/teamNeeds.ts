@@ -22,8 +22,29 @@ export const SAMPLE_NEEDS: Record<string, { needs: NeedKey[]; fundraising?: Fund
 
 /** Every student has a LinkedIn mark (people sign in with it). The demo has no real profiles, so each link goes to the
  *  LinkedIn home page. Faculty advisors get none. */
-export const withSampleLinks = (_id: string, team: TeamMember[]): TeamMember[] =>
-  team.map((m) => (/Faculty|Professor/.test(m.role) ? m : { ...m, linkedin: "https://www.linkedin.com/" }));
+export const withSampleLinks = (id: string, team: TeamMember[]): TeamMember[] => {
+  let n = 0;
+  return team.map((m) => {
+    if (/Faculty|Professor/.test(m.role)) return m;
+    const hobbies = SAMPLE_HOBBIES[id]?.[n++];
+    return { ...m, linkedin: "https://www.linkedin.com/", ...(hobbies ? { hobbies } : {}) };
+  });
+};
+
+/** MADE-UP sample text for the demo, in the team's voice. Real teams write their own in the product form. */
+export const SAMPLE_WHY: Record<string, string> = {
+  kinema: "Residents told us how much their feedback depends on who happens to be in the room. We want every trainee to get clear, honest feedback on every case, not only the lucky ones.",
+  "circadian-labs": "A lot of patients who need sleep help cannot swallow pills, and the options for them have barely changed in years. We think a patch that works on a schedule can give them back their nights.",
+  "clinical-sentinel": "Hospitals are about to let AI agents act inside the patient record. We want someone independent standing between what an agent decides and what lands in the chart.",
+  "hf-digital-twins": "Heart failure patients are admitted again and again for problems that were visible weeks earlier. We want their doctors to see it coming without putting anything in the patient.",
+};
+
+/** MADE-UP sample hobbies, in the order of the students on each team (faculty are skipped). */
+const SAMPLE_HOBBIES: Record<string, string[]> = {
+  kinema: ["Pickup basketball and cooking", "Long-distance running"],
+  "circadian-labs": ["Hiking, baking sourdough", "Film photography"],
+  "clinical-sentinel": ["Chess", "Cycling", "Board games"],
+};
 
 /** Technology and industry tags for the 16 demo products (made up from their one-line descriptions, for the demo). */
 export const SAMPLE_TAGS: Record<string, { tech: TechKey[]; industries: IndustryKey[] }> = {

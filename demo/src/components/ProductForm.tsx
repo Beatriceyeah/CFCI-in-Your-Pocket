@@ -54,6 +54,7 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
   const [amount, setAmount] = useState(product.fundraising?.amount ?? "");
   const [use, setUse] = useState(product.fundraising?.use ?? "");
   const [website, setWebsite] = useState(product.website ?? "");
+  const [whyWeBuild, setWhyWeBuild] = useState(product.whyWeBuild ?? "");
   const [team, setTeam] = useState<TeamMember[]>(product.team);
   const setMember = (i: number, patch: Partial<TeamMember>) => setTeam((t) => t.map((m, n) => (n === i ? { ...m, ...patch } : m)));
 
@@ -78,7 +79,8 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
             needs,
             fundraising: round.trim() ? { round: round.trim(), want, ...(want !== "mentorship" && amount.trim() ? { amount: amount.trim(), use: use.trim() } : {}) } : undefined,
             website: website.trim() || undefined,
-            team: team.map((m) => ({ ...m, linkedin: m.linkedin?.trim() || undefined, background: m.background?.trim() || undefined, why: m.why?.trim() || undefined })),
+            whyWeBuild: whyWeBuild.trim() || undefined,
+            team: team.map((m) => ({ ...m, linkedin: m.linkedin?.trim() || undefined, background: m.background?.trim() || undefined, why: m.why?.trim() || undefined, hobbies: m.hobbies?.trim() || undefined })),
             ...(teamPhoto ? { teamPhoto } : {}),
             ...(deckName ? { deckName } : {}),
             ...(demoPhoto ? { demoPhoto } : {}),
@@ -135,17 +137,21 @@ export function ProductForm({ product, askChangeNote, submitLabel, onSubmit, onS
       </Field>
       <section className="flex flex-col gap-3 rounded-2xl bg-canvas p-4 ring-1 ring-line" aria-label="The team">
         <h3 className="font-display font-semibold text-navy">The team</h3>
-        <p className="text-xs text-muted">Mentors look here first. Add your LinkedIn and say why you are the right person for this.</p>
+        <p className="text-xs text-muted">Mentors look here first. Add your LinkedIn, say why you are the right person, and tell them a bit about you.</p>
         {team.map((m, i) =>
           /Faculty|Professor/.test(m.role) ? null : (
             <div key={m.name} className="flex flex-col gap-2 border-t border-line pt-3 first:border-t-0 first:pt-0">
               <p className="text-sm font-semibold text-navy">{m.name}</p>
               <input aria-label={`${m.name} LinkedIn link`} className={INPUT} type="url" placeholder="LinkedIn link" value={m.linkedin ?? ""} onChange={(e) => setMember(i, { linkedin: e.target.value })} />
               <input aria-label={`${m.name} background`} className={INPUT} placeholder="Your background, in one line" value={m.background ?? ""} onChange={(e) => setMember(i, { background: e.target.value })} />
+              <input aria-label={`${m.name} hobbies`} className={INPUT} placeholder="What you like doing off the clock" value={m.hobbies ?? ""} onChange={(e) => setMember(i, { hobbies: e.target.value })} />
               <input aria-label={`${m.name} why you`} className={INPUT} placeholder="Why you are the right person for this" value={m.why ?? ""} onChange={(e) => setMember(i, { why: e.target.value })} />
             </div>
           ),
         )}
+        <Field id="pf-why-build" label="Why are you building this?" hint="In your own words. Two or three sentences is plenty.">
+          <textarea id="pf-why-build" rows={3} className={INPUT} value={whyWeBuild} onChange={(e) => setWhyWeBuild(e.target.value)} />
+        </Field>
       </section>
       <section className="flex flex-col gap-3 rounded-2xl bg-canvas p-4 ring-1 ring-line" aria-label="What you need">
         <h3 className="font-display font-semibold text-navy">What do you need help with?</h3>

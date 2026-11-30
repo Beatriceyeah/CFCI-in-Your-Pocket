@@ -18,7 +18,7 @@ function migrateReactions(e: Evaluation): Evaluation {
   };
 }
 
-const STORAGE_KEY = "cfci-pocket-demo-v11";
+const STORAGE_KEY = "cfci-pocket-demo-v12";
 
 function load(): State {
   try {

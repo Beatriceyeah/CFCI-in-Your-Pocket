@@ -132,7 +132,7 @@ export function ProductOverview({
             const program = facts.find(([k]) => k === "Program")?.[1];
             const school = facts.find(([k]) => k === "School")?.[1];
             return (
-              <li key={m.name} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
+              <li key={m.name} className="flex items-start gap-3.5 py-3 first:pt-0 last:pb-0">
                 <PersonAvatar member={m} index={i} className="size-12" />
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-[1.1rem] font-semibold leading-tight text-navy">{m.name}</p>
@@ -143,6 +143,12 @@ export function ProductOverview({
                     </span>
                   </p>
                   {m.background && <p className="mt-1 text-[0.9rem] leading-snug text-ink">{m.background}</p>}
+                  {m.hobbies && (
+                    <p className="mt-1 text-[0.88rem] leading-snug text-muted">
+                      <span className="font-semibold text-navy/80">Off the clock: </span>
+                      {m.hobbies}
+                    </p>
+                  )}
                   {m.why && (
                     <p className="mt-1 text-[0.9rem] leading-snug text-ink">
                       <span className="font-semibold text-navy">Why them: </span>
@@ -155,6 +161,12 @@ export function ProductOverview({
             );
           })}
         </ul>
+        {product.whyWeBuild && (
+          <div className="mt-2 rounded-2xl bg-royal/[0.06] p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-royal">Why we are building this</p>
+            <p className="mt-1.5 text-[1rem] leading-snug text-ink">{product.whyWeBuild}</p>
+          </div>
+        )}
       </section>
 
       <section className="grid grid-cols-2 gap-x-4 border-t border-line pt-5" aria-label="Snapshot">

@@ -1,6 +1,6 @@
 import type { Product, UpdateChanges, UpdateSummary } from "../types";
 import { CFCI_STAFF } from "./users";
-import { SAMPLE_NEEDS, SAMPLE_TAGS, withSampleLinks } from "./teamNeeds";
+import { SAMPLE_NEEDS, SAMPLE_TAGS, SAMPLE_WHY, withSampleLinks } from "./teamNeeds";
 import { SHOW_STUDENT_NAMES, TEAM_NAMES } from "./teamNames";
 
 const CONTACT_NOTE = "Contact Ibrahim Mohedas (ibrahim.mohedas@duke.edu) to connect with the team.";
@@ -792,6 +792,7 @@ export const SEED_PRODUCTS: Product[] = RAW_PRODUCTS.map(withYears).map((p, i) =
         ...UPDATE_EDITS[p.id]?.patch(p),
         ...SAMPLE_NEEDS[p.id],
         ...SAMPLE_TAGS[p.id],
+        ...(SAMPLE_WHY[p.id] ? { whyWeBuild: SAMPLE_WHY[p.id] } : {}),
         team: withSampleLinks(p.id, p.team),
         version: UPDATED[p.id] ? 2 : 1,
         updateNote: UPDATED[p.id],
