@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useStore } from "../store/StoreContext";
 import { notePromptFor, RATING_WORDS, REACTIONS, type Dimension } from "../data/dimensions";
 import type { Product } from "../types";
@@ -145,19 +145,14 @@ export function LensComment({
   );
 }
 
-/** The closing questions and a Done button. Nothing here is required and nothing needs sending: it all saves as you go. */
+/** The closing questions. Nothing here is required and nothing needs sending: it all saves as you go. The sheet's bottom bar has Done. */
 export function FeedbackFinish({
   form,
   product,
-  onDone,
-  action,
 }: {
   form: EvaluationForm;
   /** The team being looked at: only what it asks for is offered, so each tap answers a real need. */
   product: Product;
-  onDone: () => void;
-  /** When given, it takes the place of the Done button (Done then lives in the sheet's bottom bar). */
-  action?: ReactNode;
 }) {
   // Only the team's own needs (all five when it has not said); anything already ticked stays, so it can be unticked.
   const asked = product.needs ?? [];
@@ -212,13 +207,6 @@ export function FeedbackFinish({
         />
       </label>
 
-      {action ? (
-        <div className="flex [&>button]:py-3">{action}</div>
-      ) : (
-        <button type="button" onClick={onDone} className="rounded-full bg-navy py-3 font-semibold text-white">
-          Done
-        </button>
-      )}
     </div>
   );
 }

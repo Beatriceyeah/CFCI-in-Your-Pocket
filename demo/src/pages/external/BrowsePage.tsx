@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { IntroButton, IntroSheet } from "../../components/ConnectBox";
+import { IntroSheet } from "../../components/ConnectBox";
 import { Icon } from "../../components/Icon";
 import { INDUSTRIES, needsLine } from "../../data/profile";
 import { MatchBreakdown } from "../../components/MatchBreakdown";
@@ -316,7 +316,6 @@ export function BrowsePage({ onGoReviews }: Props) {
           feedback
           focusFeedback={open.focus}
           onClose={() => setOpen(null)}
-          introAction={<IntroButton product={open.product} onOpen={() => setIntro(open.product)} />}
           footer={(done) => (
             <div className="flex gap-2">
               <button

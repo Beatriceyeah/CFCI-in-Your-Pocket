@@ -262,7 +262,6 @@ export function MyReviewsPage() {
           feedback
           focusFeedback={viewing.focus}
           onClose={() => setViewing(null)}
-          introAction={<IntroButton product={viewing.product} onOpen={() => setIntro(viewing.product)} />}
           footer={(done) => {
             // Left is the way out, right is the way on: the same order as the swipe cards and the Browse sheet.
             // "Done" only once there is something to be done: with no review yet this just closes the venture.

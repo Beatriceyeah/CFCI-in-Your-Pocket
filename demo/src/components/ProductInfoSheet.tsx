@@ -14,8 +14,6 @@ interface Props {
   onClose: () => void;
   /** The bottom bar. A function gets `done`, the same action as the Done button (thank-you if anything was written). */
   footer?: ReactNode | ((done: () => void) => ReactNode);
-  /** Takes the place of the Done button at the end of the feedback questions. Done then belongs in `footer`. */
-  introAction?: ReactNode;
   /** Ask for feedback beside each section (investors and alumni only). */
   feedback?: boolean;
   /** Scroll to the first feedback question on open. */
@@ -27,13 +25,11 @@ function FeedbackOverview({
   focus,
   onClose,
   doneRef,
-  introAction,
 }: {
   product: Product;
   focus: boolean;
   onClose: () => void;
   doneRef: MutableRefObject<() => void>;
-  introAction?: ReactNode;
 }) {
   const { state, dispatch } = useStore();
   const form = useEvaluation(product);
@@ -82,7 +78,7 @@ function FeedbackOverview({
     <>
       {hasChanged && summary && <UpdateSummaryCard summary={summary} from={seenAtOpen.current ?? 1} to={product.version ?? 1} marked={!!product.updateChanges} />}
       <ProductOverview product={product} lens={lens} changes={hasChanged ? product.updateChanges : undefined} />
-      <FeedbackFinish form={form} product={product} onDone={() => doneRef.current()} action={introAction} />
+      <FeedbackFinish form={form} product={product} />
       {celebrating && (
         <Celebration
           teamName={product.name}
@@ -101,7 +97,6 @@ export function ProductInfoSheet({
   product,
   onClose,
   footer,
-  introAction,
   feedback = false,
   focusFeedback = false,
 }: Props) {
@@ -136,7 +131,6 @@ export function ProductInfoSheet({
             focus={focusFeedback}
             onClose={onClose}
             doneRef={doneRef}
-            introAction={introAction}
           />
         ) : (
           <ProductOverview product={product} />
