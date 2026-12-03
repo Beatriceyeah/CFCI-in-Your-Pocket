@@ -4,6 +4,7 @@ import type { ChangedField, DimensionKey, Product, UpdateChanges } from "../type
 import { freshnessLabel } from "../lib/analytics";
 import { describeMember } from "../lib/team";
 import { useStore } from "../store/StoreContext";
+import { SAMPLE_HOBBIES, SAMPLE_WHY } from "../data/teamNeeds";
 import { LinkedInLink } from "./LinkedInLink";
 import { NeedPill } from "./NeedPill";
 import { PersonAvatar } from "./TeamPhoto";
@@ -147,6 +148,8 @@ export function ProductOverview({
                     <p className="mt-1 text-[0.88rem] leading-snug text-muted">
                       <span className="font-semibold text-navy/80">Off the clock: </span>
                       {m.hobbies}
+                      {/* Made-up demo text under a real name must never read as the person's own words. */}
+                      {SAMPLE_HOBBIES[product.id]?.includes(m.hobbies) && <span className="text-muted/70"> (sample)</span>}
                     </p>
                   )}
                   {m.why && (
@@ -163,7 +166,10 @@ export function ProductOverview({
         </ul>
         {product.whyWeBuild && (
           <div className="mt-2 rounded-2xl bg-royal/[0.06] p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-royal">Why we are building this</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-royal">
+              Why we are building this
+              {product.whyWeBuild === SAMPLE_WHY[product.id] && <span className="font-medium normal-case tracking-normal text-muted"> (sample)</span>}
+            </p>
             <p className="mt-1.5 text-[1rem] leading-snug text-ink">{product.whyWeBuild}</p>
           </div>
         )}

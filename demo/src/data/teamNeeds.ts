@@ -52,7 +52,7 @@ export const SAMPLE_WHY: Record<string, string> = {
 };
 
 /** MADE-UP sample hobbies, in the order of the students on each team (faculty are skipped). */
-const SAMPLE_HOBBIES: Record<string, string[]> = {
+export const SAMPLE_HOBBIES: Record<string, string[]> = {
   kinema: ["Pickup basketball and cooking", "Long-distance running"],
   "circadian-labs": ["Hiking, baking sourdough", "Film photography"],
   "clinical-sentinel": ["Chess", "Cycling", "Board games"],
