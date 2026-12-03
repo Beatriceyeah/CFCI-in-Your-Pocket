@@ -1,4 +1,4 @@
-import type { Connection, DimensionKey, Evaluation, ShareList } from "../types";
+import type { Connection, DimensionKey, Evaluation, ShareList, IndustryKey } from "../types";
 import { SEED_PRODUCTS } from "./products";
 
 // Sample engagement from other viewers, so dashboards are not empty on first open.
@@ -211,3 +211,15 @@ export const SEED_CONNECTIONS: Connection[] = [
     at: new Date(Date.now() - 9 * DAY_MS).toISOString(),
   },
 ];
+
+/** MADE-UP background for the placeholder reviewers above, so a team can see who is speaking. */
+export const VIEWER_PROFILES: Record<string, { about: string; industries: IndustryKey[] }> = {
+  "Priya Nair": { about: "Writes first checks in health and software. Likes to meet founders before the second meeting.", industries: ["healthcare", "technology"] },
+  "Alex Morgan": { about: "Looks at early-stage deals every week and cares most about the team and early traction.", industries: ["healthcare", "commerce"] },
+  "Marcus Hill": { about: "Product lead for twelve years after Duke. Happy to talk through roadmaps and first customers.", industries: ["technology", "media"] },
+  "Elena Ruiz": { about: "Runs operations for a hospital group and knows how new tools get bought and rolled out.", industries: ["healthcare"] },
+  "Dana Whitfield": { about: "Invests for a corporate fund and connects startups with business units for pilots.", industries: ["energy", "aerospace"] },
+  "Noah Kim": { about: "Engineer turned startup operator. Likes helping with the first hires and the first build.", industries: ["technology", "healthcare"] },
+  "Rachel Stone": { about: "Advises teams selling into defense programs and knows the procurement path.", industries: ["aerospace"] },
+  "Omar Haddad": { about: "Raised a Series A last year and remembers what the first one hundred days felt like.", industries: ["commerce", "finance"] },
+};

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Chip, Pill } from "../../components/Pill";
+import { Pill } from "../../components/Pill";
 import { RatingBar, ratingWord } from "../../components/RatingBar";
 import { DIMENSIONS, REACTIONS } from "../../data/dimensions";
 import { computeStats } from "../../lib/analytics";
@@ -11,14 +11,8 @@ import {
 } from "../../lib/feedback";
 import { ownedProduct, useStore } from "../../store/StoreContext";
 import type { FeedbackStatus } from "../../types";
+import { GiverSheet } from "./GiverSheet";
 import { NoProduct } from "./NoProduct";
-
-type View = "giver" | "lens";
-
-const VIEWS: { key: View; label: string }[] = [
-  { key: "giver", label: "By giver" },
-  { key: "lens", label: "By lens" },
-];
 
 const STATUS_LABEL: Record<FeedbackStatus, string> = {
   new: "New",
@@ -66,7 +60,7 @@ function StatusControl({ itemKey }: { itemKey: string }) {
           />
           <div
             role="menu"
-            className="anim-fade absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-xl bg-surface shadow-xl ring-1 ring-line"
+            className="anim-fade absolute bottom-full right-0 z-20 mb-1 w-40 overflow-hidden rounded-xl bg-surface shadow-xl ring-1 ring-line"
           >
             {CHOICES.map((c) => (
               <button
@@ -178,7 +172,7 @@ function Group({
         {heading}
         <span className="shrink-0 text-xs text-muted">{meta}</span>
       </div>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
+      <ul className="divide-y divide-line rounded-2xl bg-surface ring-1 ring-line">
         {children}
       </ul>
     </section>
@@ -191,7 +185,7 @@ export function TeamFeedbackPage({
   onUpdateFrom: (note: string) => void;
 }) {
   const { state } = useStore();
-  const [view, setView] = useState<View>("giver");
+  const [giver, setGiver] = useState<{ name: string; role: string } | null>(null);
   const product = ownedProduct(state);
   if (!product) return <NoProduct />;
 
@@ -208,53 +202,25 @@ export function TeamFeedbackPage({
       );
     }
     const count = (n: number) => `${n} comment${n > 1 ? "s" : ""}`;
-    if (view === "giver") {
-      return groupBy(items, (i) => `${i.viewerName}|${i.viewerLabel}`).map(
-        ([key, group]) => (
-          <Group
-            key={key}
-            heading={
-              <Person
-                name={group[0]?.viewerName ?? ""}
-                role={group[0]?.viewerLabel ?? ""}
-              />
-            }
-            meta={count(group.length)}
-          >
-            {group.map((i) => (
-              <CommentRow
-                key={i.key}
-                item={i}
-                lead={<LensLabel field={i.field} />}
-                onUpdateFrom={onUpdateFrom}
-              />
-            ))}
-          </Group>
-        ),
-      );
-    }
-    const order: FeedbackField[] = [...DIMENSIONS.map((d) => d.key), "general"];
-    const groups = groupBy(items, (i) => i.field);
-    return order.flatMap((f) => {
-      const group = groups.find(([k]) => k === f)?.[1];
-      if (!group) return [];
-      const avg = f === "general" ? undefined : stats.dimensionAvg[f];
-      return [
+    return groupBy(items, (i) => `${i.viewerName}|${i.viewerLabel}`).map(([key, group]) => {
+      const name = group[0]?.viewerName ?? "";
+      const role = group[0]?.viewerLabel ?? "";
+      return (
         <Group
-          key={f}
-          heading={<LensLabel field={f} />}
-          meta={`${avg ? `Avg ${avg.toFixed(1)} · ` : ""}${count(group.length)}`}
+          key={key}
+          heading={
+            <button type="button" onClick={() => setGiver({ name, role })} aria-label={`About ${name}`} className="flex min-w-0 items-center gap-1.5 text-left">
+              <Person name={name} role={role} />
+              <span aria-hidden="true" className="shrink-0 text-base font-semibold text-royal">›</span>
+            </button>
+          }
+          meta={count(group.length)}
         >
           {group.map((i) => (
-            <CommentRow
-              key={i.key}
-              item={i}
-              lead={<Person name={i.viewerName} role={i.viewerLabel} />}
-              onUpdateFrom={onUpdateFrom}
-            />
+            <CommentRow key={i.key} item={i} lead={<LensLabel field={i.field} />} onUpdateFrom={onUpdateFrom} />
           ))}
-        </Group>,
-      ];
+        </Group>
+      );
     });
   };
 
@@ -265,7 +231,7 @@ export function TeamFeedbackPage({
         <p className="text-sm text-muted">
           From {stats.evaluations.length} evaluations
           {stats.partial ? `, ${stats.partial} still partly completed` : ""}.
-          Each comment shows who gave it.
+          Grouped by who gave it.
         </p>
       </div>
 
@@ -317,19 +283,18 @@ export function TeamFeedbackPage({
           </h2>
           <Pill tone={open ? "warn" : "good"}>{open} new</Pill>
         </div>
-        <div className="flex gap-2" role="group" aria-label="View comments">
-          {VIEWS.map((v) => (
-            <Chip
-              key={v.key}
-              active={view === v.key}
-              onClick={() => setView(v.key)}
-            >
-              {v.label}
-            </Chip>
-          ))}
-        </div>
+        <p className="text-sm text-muted">Tap a name to see who they are.</p>
         <div className="flex flex-col gap-5">{renderList()}</div>
       </section>
+
+      {giver && (
+        <GiverSheet
+          name={giver.name}
+          role={giver.role}
+          evaluations={stats.evaluations.filter((e) => (e.viewerName ?? e.viewerLabel) === giver.name && e.viewerLabel === giver.role)}
+          onClose={() => setGiver(null)}
+        />
+      )}
     </div>
   );
 }

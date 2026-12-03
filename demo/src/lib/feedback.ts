@@ -33,7 +33,16 @@ export function feedbackItems(evaluations: Evaluation[]): FeedbackItem[] {
       });
     }
   }
-  return items.sort((a, b) => b.at.localeCompare(a.at));
+  // The same person saying the same thing twice (for example two offers to introduce) is shown once, the latest one.
+  const seen = new Set<string>();
+  return items
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .filter((i) => {
+      const same = `${i.viewerName}|${i.viewerLabel}|${i.field}|${i.text}`;
+      if (seen.has(same)) return false;
+      seen.add(same);
+      return true;
+    });
 }
 
 export function groupBy<T>(items: T[], keyOf: (item: T) => string): [string, T[]][] {
